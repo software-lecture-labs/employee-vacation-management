@@ -50,7 +50,19 @@ _Doldurulacak._
 
 ## Mimari
 
-_Katman diyagramı ve paket yapısı. Ayrıntı: `docs/ARCHITECTURE.md`._
+Dört katman, bağımlılık tek yönde: `api → application → domain → infrastructure.persistence`.
+
+| Katman | Paket | İçinde ne var |
+|---|---|---|
+| Giriş | `api` | REST Controller'lar (iş kuralı yok), `GlobalExceptionHandler`, Swagger arayüzleri |
+| Uygulama | `application` | Mediator ve use case'ler: her biri `Request` / `Validator` / `Handler` / `Response` |
+| Alan | `domain` | Entity'ler ve durum geçişleri, politikalar (iş günü, hak, onaylayıcı), alan servisleri, `ErrorCode` |
+| Altyapı | `infrastructure` | Spring Data repository'leri, JWT güvenliği, `Clock` ve Swagger ayarları, demo verisi |
+
+Bir istek: Controller isteği bir Request record'una çevirir → `mediator.send(request)` → önce
+doğrulama (anotasyonlar, sonra Validator) → Handler transaction içinde kuralları uygular → cevap
+entity değil view olarak döner. Katman diyagramı, istek akışı, durum makinesi ve paket yapısı:
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Veritabanı Şeması
 
