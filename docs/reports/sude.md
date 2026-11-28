@@ -277,6 +277,7 @@ Analizdeki her kuralın ve her demo adımının karşısında onu kanıtlayan te
 **Testler:**
 - Gerekmez (doküman). Sınıf, paket ve hata kodu adları kaynak koddakilerle karşılaştırıldı; katmanlar arası importlar sayılarak bağımlılık yönü kontrol edildi.
 **Karşılaştığım sorun ve çözümü:**
+- İlk sürümde (#126) istek akışı diyagramı GitHub'da "Parse error" verdi: mesajdaki `@PreAuthorize` ve `;` işaretlerini Mermaid komut sanıyor. Diyagram düz metinle yeniden yazıldı; Mermaid'de mesajlara `@`, `;` ve `#` yazılmamalı.
 - Kodun bağımlılık yönü tam "temiz mimari" değil (alan katmanı Spring Data'ya bağlı). Bunu doküman ile TECHNICAL_DECISIONS §2 arasında tutarlı anlattım: bilinçli bir karar, bedeli ve etkilediği sınıflar yazılı.
 **Sunumda anlatacağım tek cümle:**
 Controller yalnızca çeviri yapar, her işlem dört dosyalık bir use case'tir ve mediator'dan geçer; protokol değişse yalnızca giriş katmanı yeniden yazılır.
