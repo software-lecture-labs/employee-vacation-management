@@ -263,3 +263,22 @@ Swagger'daki her örnek testle koda bağlı; bir cevaba alan eklenip örnek unut
 Analizdeki her kuralın ve her demo adımının karşısında onu kanıtlayan testin adı yazıyor; rollback'leri varsaymıyor, veritabanındaki satırları sayarak ölçüyoruz.
 **Açık kalanlar:**
 - Bekleyen satırların Bilge, Onur ve Zehra'nın PR'larıyla ✅ yapılması; son Sonar taramasından sonra kapsam ve not satırlarının güncellenmesi.
+
+## 28 Kasım 2026 — docs(architecture): mimari dokümanını ekle
+**İlgili gereksinimler:** NFR-01 (kanıt), NFR-04, NFR-05, NFR-07, NFR-10 (açıklama)
+**Use case(ler):** yok (yalnızca doküman)
+**Ne yaptım:**
+- `docs/ARCHITECTURE.md`: dört katman ve sorumlulukları, katman diyagramı, paket ağacı, use case dörtlüsü (şirket adına iptal örneğiyle), "kural nereye yazılır" tablosu, yeni use case ekleme adımları, bir isteğin yolculuğu (sıra diyagramı), entity'ler, izin talebinin durum diyagramı, politikalar, transaction / hata / güvenlik / zaman, katman kuralları ve bilinen sapmalar, profiller.
+- README "Mimari" bölümü: katman tablosu, kısa istek akışı ve ARCHITECTURE bağlantısı.
+**Neden böyle yaptım (tasarım kararları):**
+- Kararların gerekçeleri TECHNICAL_DECISIONS.md'de olduğu için tekrar yazılmadı; ilgili karar numarasına (K1–K13) bağlantı verildi. Bu doküman "nasıl", oradaki "neden".
+- Diyagramlar Mermaid ile yazıldı: GitHub'da resim olarak görünüyor ve kodla birlikte güncellenebiliyor.
+- Katman kuralına uymayan üç yer gizlenmedi, "bilinen sapmalar" tablosunda gerekçesiyle yazıldı (repository'lerin alan katmanından kullanılması, güvenlik hatalarının `ErrorResponse`'u kullanması, geçmiş filtresinin enum'u doğrudan alması).
+**Testler:**
+- Gerekmez (doküman). Sınıf, paket ve hata kodu adları kaynak koddakilerle karşılaştırıldı; katmanlar arası importlar sayılarak bağımlılık yönü kontrol edildi.
+**Karşılaştığım sorun ve çözümü:**
+- Kodun bağımlılık yönü tam "temiz mimari" değil (alan katmanı Spring Data'ya bağlı). Bunu doküman ile TECHNICAL_DECISIONS §2 arasında tutarlı anlattım: bilinçli bir karar, bedeli ve etkilediği sınıflar yazılı.
+**Sunumda anlatacağım tek cümle:**
+Controller yalnızca çeviri yapar, her işlem dört dosyalık bir use case'tir ve mediator'dan geçer; protokol değişse yalnızca giriş katmanı yeniden yazılır.
+**Açık kalanlar:**
+- Talep/onay use case'leri ve gece görevi gelince sayıların ve diyagramdaki örneklerin güncellenmesi.
