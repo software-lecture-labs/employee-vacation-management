@@ -196,34 +196,34 @@ Handler'lar birbirini çağırmaz; ortak iş alan servisine taşınır (TECHNICA
 sequenceDiagram
     autonumber
     actor M as Yönetici (Ahmet)
-    participant S as Spring Security<br/>(JWT doğrulama)
+    participant S as Spring Security
     participant C as LeaveCancellationController
     participant Me as SpringMediator
-    participant V as Bean Validation +<br/>CancelLeaveValidator
+    participant V as Doğrulama
     participant H as CancelLeaveHandler
-    participant D as LeaveRequest · ApproverResolver
-    participant Sv as LeaveHistoryService ·<br/>LeaveBalanceService
+    participant D as LeaveRequest ve ApproverResolver
+    participant Sv as Geçmiş ve bakiye servisleri
     participant DB as PostgreSQL
 
-    M->>S: POST /cancel + Bearer token
-    S->>S: İmza ve süre kontrolü; rol MANAGER → @PreAuthorize geçer
+    M->>S: POST /cancel ve Bearer token
+    S->>S: İmza, süre ve rol kontrolü (MANAGER)
     S->>C: istek
     C->>Me: send(request.withId(42))
-    Me->>V: alan ve alanlar arası doğrulama
-    alt geçersiz
-        V-->>M: 400 VALIDATION_FAILED (fieldErrors)
+    Me->>V: anotasyonlar, sonra CancelLeaveValidator
+    alt istek geçersiz
+        V-->>M: 400 VALIDATION_FAILED
     end
     Me->>H: handle(request)
-    Note over H,DB: @Transactional başlar
-    H->>D: checkCanDecide(actor, Ayşe) · leave.cancel(...)
-    alt yetki yok / izin başlamış
-        D-->>M: 403 ACTION_NOT_ALLOWED / 409 INVALID_STATUS_TRANSITION
+    Note over H,DB: Transaction başlar
+    H->>D: checkCanDecide ve leave.cancel
+    alt yetki yok veya izin başlamış
+        D-->>M: 403 ACTION_NOT_ALLOWED veya 409 INVALID_STATUS_TRANSITION
     end
-    H->>Sv: history.record(...) · balance.refund(...)
-    Sv->>DB: INSERT leave_request_history, balance_transactions; UPDATE leave_balances
-    Note over H,DB: commit — bir adım hata verirse hepsi geri alınır (T2)
+    H->>Sv: history.record ve balance.refund
+    Sv->>DB: INSERT geçmiş ve hareket, UPDATE bakiye
+    Note over H,DB: Commit. Bir adım hata verirse hepsi geri alınır (T2)
     H-->>C: CancelLeaveResponse
-    C-->>M: 200 + JSON
+    C-->>M: 200 ve JSON
 ```
 
 **Adım adım:**
