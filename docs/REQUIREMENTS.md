@@ -6,7 +6,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 - ⬜ henüz karşılanmadı · ✅ karşılandı (kod `dev`'e birleşti, testi var, Swagger'da çalışıyor)
 - Bir satır yalnızca onu karşılayan PR birleştiğinde, o PR'ın son commit'inde ✅ yapılır ve PR numarası yazılır.
 
-**Özet:** Zorunlu FR 22 / 34 · Bonus FR 0 / 4 · İş kuralı 11 / 18 · Kalite gereksinimi 1 / 11
+**Özet:** Zorunlu FR 23 / 34 · Bonus FR 0 / 4 · İş kuralı 12 / 18 · Kalite gereksinimi 1 / 11
 
 ---
 
@@ -51,7 +51,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | FR-14 | İzin talebi açma | `POST /api/leave-requests` | `SubmitLeave` | Bilge | #95, #128 |
 | ✅ | FR-16 | Bakiye yetmezse talebin reddi | `POST /api/leave-requests` (422) | `SubmitLeave` | Bilge | #128 |
 | ✅ | FR-17 | Çakışan tarih engeli | `POST /api/leave-requests` (409) | `SubmitLeave` | Bilge | #128 |
-| ⬜ | FR-18 | Bekleyen talebi geri çekme | `POST /api/leave-requests/{id}/withdraw` | `WithdrawLeave` | Bilge | |
+| ✅ | FR-18 | Bekleyen talebi geri çekme | `POST /api/leave-requests/{id}/withdraw` | `WithdrawLeave` | Bilge | #130 |
 | ✅ | FR-19 | Kendi taleplerini listeleme ve detay | `GET /api/leave-requests/mine`, `GET /api/leave-requests/{id}` | `GetMyLeaves`, `GetLeaveDetail` | Bilge | #129 |
 | ⬜ | FR-20 | Onay bekleyenler listesi | `GET /api/leave-requests/pending` | `GetPendingApprovals` | Bilge | |
 | ⬜ | FR-21 | Onay ve bakiye düşümü (T1) | `POST /api/leave-requests/{id}/approve` | `ApproveLeave` | Bilge | |
@@ -104,7 +104,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ⬜ | BR-11 | Yıllık hak ediş aynı yıl iki kez çalıştırılamaz | `RunAnnualAccrualHandler`, `annual_accrual_runs` tablosu | Zehra | |
 | ⬜ | BR-12 | Kullanılmayan yıllık izin sonraki yıla devreder (bonus) | `RunCarryOverHandler`, `LeaveBalanceService.carryOver` | Zehra | |
 | ✅ | BR-13 | En az 2 aktif İK bulunmalı | `HrMinimumRule` (`UpdateEmployeeHandler`, `DeactivateEmployeeHandler`) | Sude | #120 |
-| ⬜ | BR-14 | Sadece talep sahibi, sadece bekleyen talebini geri çekebilir | `WithdrawLeaveHandler` | Bilge | |
+| ✅ | BR-14 | Sadece talep sahibi, sadece bekleyen talebini geri çekebilir | `WithdrawLeaveHandler` | Bilge | #130 |
 | ✅ | BR-15 | İptal yetkisi: yönetici; yöneticisi yoksa İK; İK'nın iznini başka bir İK | `ApproverResolver` (BR-07 ile aynı kural; `CancelLeaveHandler`) | Sude | #122 |
 | ✅ | BR-16 | Her durum değişikliği aynı transaction'da geçmişe yazılır; yazılamazsa değişiklik geri alınır | `LeaveHistoryService` | Zehra | #98 |
 | ✅ | BR-17 | İptal talebine onaylayıcı karar verir; günler sadece kabul edilince iade edilir | `ApproveLeaveCancellationHandler`, `RejectLeaveCancellationHandler` | Sude | #122 |

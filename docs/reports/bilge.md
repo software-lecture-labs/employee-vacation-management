@@ -193,3 +193,26 @@ Talep açılırken veritabanına giden her kural (çakışma, mazeret sınırı,
 Çalışan id'si istekte değil token'da olduğu için herkes sadece kendi listesini görür; detayı kimin görebileceği tek bir metotta, onay kuralıyla aynı yerden kontrol edilir.
 **Açık kalanlar:**
 - #128 birleştikten sonra bu PR'ın taban commit'leri kendiliğinden düşecek.
+
+## 29 Kasım 2026 — feat(leave-request): bekleyen talebi geri çekme (#130)
+**İlgili gereksinimler:** FR-18, BR-14
+**Use case(ler):** `WithdrawLeave` — `POST /api/leave-requests/{id}/withdraw`
+**Ne yaptım:**
+- Talep sahibinin bekleyen talebini geri çekmesi: durum `WITHDRAWN` oluyor, geçmişe ikinci satır yazılıyor, cevap talebin ayrıntısı.
+**Validator'a koyduğum kurallar:**
+- Alanlar arası kural yok; talep id'si zorunlu ve pozitif.
+**Handler'daki kurallar ve transaction:**
+- `@Transactional`; durum değişikliği ve geçmiş satırı aynı transaction'da (BR-16).
+- Olmayan talep 404; talep başkasınınsa 403 (yönetici ve İK dahil, BR-14); talep bekleyen değilse 409 (kural `LeaveRequest.withdraw()`'da).
+- Bakiye değişmiyor; bekleyen talepten gün düşülmemişti.
+**Neden böyle yaptım (tasarım kararları):**
+- "Sadece bekleyen talep" kuralı Handler'da tekrar yazılmadı; entity'nin geçiş metodu zaten koruyor. Handler sadece "talep kimin" sorusunu cevaplıyor.
+- Geri çekilen talep, çakışma kontrolünde sayılmıyor; aynı tarihlere yeniden talep açılabiliyor (#128'deki test).
+**Testler:**
+- `WithdrawLeaveIntegrationTest` — 5 test: sahibi geri çekiyor ve geçmiş 2 satır, yönetici başkasının talebini geri çekemiyor (403), ikinci kez geri çekme 409, olmayan talep 404, token yok 401
+**Karşılaştığım sorun ve çözümü:**
+- Yok
+**Sunumda anlatacağım tek cümle:**
+Handler sadece "bu talep senin mi" diye bakar; "bekleyen talep mi" kuralını entity'nin kendisi korur.
+**Açık kalanlar:**
+- Yok
