@@ -313,5 +313,24 @@ Aynı talebe iki onay aynı anda gelirse `@Version` ikincisini durdurur; bakiye 
 - Örnekleri tekrar etmemek için ortak parçaları `formatted(...)` ile birleştirmek istedim ama anotasyon değerleri derleme zamanında sabit olmalı; örnekleri tam metin olarak yazdım.
 **Sunumda anlatacağım tek cümle:**
 Swagger'daki her örnek bir testle koddaki alanlara bağlı; kod değişip örnek eskirse build kırılır.
+## 29 Kasım 2026 — docs(api): API dokümantasyonu ve README API bölümü (#141)
+**İlgili gereksinimler:** #75 (API dokümantasyonu)
+**Use case(ler):** Kod değişmedi
+**Ne yaptım:**
+- `docs/API_DOCUMENTATION.md`: giriş ve token, roller ve "kim onaylar" kuralı, bütün uçların rol tablosu (ekibin uçları dahil), sayfalama, hata biçimi ve HTTP kodları, talebin durum geçişleri, `curl` ile talep açma → onay akışı.
+- README'nin "API Dokümantasyonu" bölümünü doldurdum (Swagger adresi, Authorize adımları); "Transaction Senaryoları" tablosuna T1 satırını ekledim.
+**Validator'a koyduğum kurallar:**
+- Yok
+**Handler'daki kurallar ve transaction:**
+- Yok
+**Neden böyle yaptım (tasarım kararları):**
+- Alan alan açıklamalar ve örnekler zaten Swagger'da ve testle koda bağlı; bu dosya onları tekrar etmiyor, "nereden başlarım" sorusunu cevaplıyor. Tekrar eden bilgi eskir.
+- Uç tablosunu Controller'lardaki `@PreAuthorize` satırlarından çıkardım; "rol" sütunu ile Handler'daki kayıt bazlı yetkiyi (sahibi, onaylayıcısı) ayrı gösterdim.
+**Testler:**
+- Yok (dokümantasyon). Adresler ve roller Controller'larla karşılaştırıldı.
+**Karşılaştığım sorun ve çözümü:**
+- Yok
+**Sunumda anlatacağım tek cümle:**
+Swagger "bu uç ne alır, ne döner"i, API_DOCUMENTATION.md "kim hangi uca girer ve bir izin baştan sona nasıl yürür"ü anlatır.
 **Açık kalanlar:**
 - Yok
