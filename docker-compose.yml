@@ -1,0 +1,61 @@
+# Uygulama (app) ve isteğe bağlı yerel veritabanı (local-db). Değerler .env'den okunur.
+#
+# Supabase ile (dev profili, demo verisi):
+#   docker compose --profile app up -d --build                    -> http://localhost:8080/swagger-ui.html
+#
+# İnternetsiz / sunum yedeği (local profili, aynı db/scripts ile açılan PostgreSQL):
+#   Windows (cmd):  set SPRING_PROFILES_ACTIVE=local
+#   macOS / Linux:  export SPRING_PROFILES_ACTIVE=local
+#   docker compose --profile app --profile local-db up -d --build
+#
+# Durum:    docker compose ps            (app "healthy" olmalı)
+# Loglar:   docker compose logs -f app
+# Durdurma: docker compose --profile app --profile local-db down
+name: evm
+
+services:
+  app:
+    profiles: ["app"]
+    build: .
+    image: evm-app
+    container_name: evm-app
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      # local profilinde uygulama, compose ağındaki local-db servisine bağlanır.
+      LOCAL_DB_URL: jdbc:postgresql://local-db:5432/vacation
+    ports:
+      - "8080:8080"
+    depends_on:
+      local-db:
+        condition: service_healthy
+        required: false
+    restart: unless-stopped
+
+  local-db:
+    profiles: ["local-db"]
+    image: postgres:17-alpine
+    container_name: evm-local-db
+    environment:
+      POSTGRES_DB: vacation
+      POSTGRES_USER: ${LOCAL_DB_USERNAME:-vacation}
+      # .env'deki LOCAL_DB_PASSWORD; boşsa PostgreSQL açılmaz.
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-}
+    ports:
+      # Bilgisayarda kurulu bir PostgreSQL ile çakışmasın diye dışarıya 5433.
+      - "5433:5432"
+    volumes:
+      # Supabase'de çalıştırılan scriptlerin aynısı, aynı sırayla (yalnızca ilk açılışta).
+      - ./db/scripts/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/scripts/02_seed_leave_types.sql:/docker-entrypoint-initdb.d/02_seed_leave_types.sql:ro
+      - ./db/scripts/03_security.sql:/docker-entrypoint-initdb.d/03_security.sql:ro
+      - local_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d vacation"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  local_db_data:
