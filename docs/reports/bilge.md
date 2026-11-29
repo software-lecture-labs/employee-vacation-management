@@ -216,3 +216,30 @@ Talep açılırken veritabanına giden her kural (çakışma, mazeret sınırı,
 Handler sadece "bu talep senin mi" diye bakar; "bekleyen talep mi" kuralını entity'nin kendisi korur.
 **Açık kalanlar:**
 - Yok
+
+## 29 Kasım 2026 — feat(leave-request): onay bekleyenler listesi (#131)
+**İlgili gereksinimler:** FR-20, BR-07; FR-30 ve BR-18'in acil bayrağı kısmı
+**Use case(ler):** `GetPendingApprovals` — `GET /api/leave-requests/pending`
+**Ne yaptım:**
+- Yönetici ve İK için karar bekleyen işlerin sayfalı listesi: bekleyen izin talepleri ve onaylı izinler için açılmış iptal talepleri, başlangıcı en yakın olan üstte.
+- Her satırda talebin özeti, türü (`LEAVE_REQUEST` / `CANCELLATION_REQUEST`), iptal gerekçesi ve `urgent` bayrağı var.
+- İznine 3 gün veya daha az kalan iptal talebi acil sayılıyor; kuralı küçük bir `CancellationUrgencyPolicy` sınıfına koydum.
+**Validator'a koyduğum kurallar:**
+- Alanlar arası kural yok; sayfa 0 veya büyük, büyüklük 1–100 arası (istekteki anotasyonlar, NFR-07).
+**Handler'daki kurallar ve transaction:**
+- `@Transactional(readOnly = true)`; sadece okuma.
+- Kim neyi görür, onay kuralıyla aynı (BR-07): yönetici aktif olduğu sürece ekibini; İK yöneticisi olmayan veya yöneticisi pasif çalışanları ve diğer İK'ları görür. Kendi talebi listeye girmez.
+- Endpoint'e sadece `MANAGER` ve `HR` girebiliyor; çalışan 403 alıyor.
+**Neden böyle yaptım (tasarım kararları):**
+- Kuralı Java'da filtrelemek yerine sorguya yazdım; böylece sayfa ve toplam sayı doğru çıkıyor. Sorgu `ApproverResolver`'daki kuralın aynısı.
+- Çalışan ve izin türü `@EntityGraph` ile aynı sorguda geliyor (N+1 yok).
+- İptal talepleri ayrı bir uçta değil, aynı listede; onaylayıcı tek ekrandan bakıyor.
+**Testler:**
+- `PendingApprovalsIntegrationTest` — 8 test: yönetici sadece kendi ekibini görüyor, İK yöneticisiz çalışanı ve diğer İK'yı görüyor ama kendini görmüyor, yöneticisi pasif olan ekibin talebi İK'ya düşüyor, geri çekilen talep listeden çıkıyor, iptal talepleri listede ve yakın olan acil, çalışan 403, büyüklük 101 → 400, token yok 401
+**Karşılaştığım sorun ve çözümü:**
+- Acil bayrağı Onur'un satırıydı (FR-30) ama dev'de yoktu; liste onsuz eksik kalacağı için küçük politika sınıfını ben yazdım ve Onur'a haber verdim. Gece görevi (FR-31) Onur'da.
+- Onay ucu henüz olmadığı için testte iptal talebini repository ile doğrudan kaydettim.
+**Sunumda anlatacağım tek cümle:**
+"Kim onaylar" kuralı tek yerde yazılı; liste aynı kuralı sorguda uygulayarak herkese sadece kendi kararını gösterir.
+**Açık kalanlar:**
+- FR-30 satırının işaretlenmesi ve gece görevi (FR-31, BR-18'in ikinci yarısı) Onur'da.

@@ -6,7 +6,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 - ⬜ henüz karşılanmadı · ✅ karşılandı (kod `dev`'e birleşti, testi var, Swagger'da çalışıyor)
 - Bir satır yalnızca onu karşılayan PR birleştiğinde, o PR'ın son commit'inde ✅ yapılır ve PR numarası yazılır.
 
-**Özet:** Zorunlu FR 23 / 34 · Bonus FR 0 / 4 · İş kuralı 12 / 18 · Kalite gereksinimi 1 / 11
+**Özet:** Zorunlu FR 24 / 34 · Bonus FR 0 / 4 · İş kuralı 12 / 18 · Kalite gereksinimi 1 / 11
 
 ---
 
@@ -53,7 +53,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | FR-17 | Çakışan tarih engeli | `POST /api/leave-requests` (409) | `SubmitLeave` | Bilge | #128 |
 | ✅ | FR-18 | Bekleyen talebi geri çekme | `POST /api/leave-requests/{id}/withdraw` | `WithdrawLeave` | Bilge | #130 |
 | ✅ | FR-19 | Kendi taleplerini listeleme ve detay | `GET /api/leave-requests/mine`, `GET /api/leave-requests/{id}` | `GetMyLeaves`, `GetLeaveDetail` | Bilge | #129 |
-| ⬜ | FR-20 | Onay bekleyenler listesi | `GET /api/leave-requests/pending` | `GetPendingApprovals` | Bilge | |
+| ✅ | FR-20 | Onay bekleyenler listesi | `GET /api/leave-requests/pending` | `GetPendingApprovals` | Bilge | #131 |
 | ⬜ | FR-21 | Onay ve bakiye düşümü (T1) | `POST /api/leave-requests/{id}/approve` | `ApproveLeave` | Bilge | |
 | ⬜ | FR-22 | Gerekçeli red | `POST /api/leave-requests/{id}/reject` | `RejectLeave` | Bilge | |
 | ⬜ | FR-24 | Kendi talebini onaylayamama | `approve` ve `reject` (403) | `ApproveLeave`, `RejectLeave` | Bilge | |
