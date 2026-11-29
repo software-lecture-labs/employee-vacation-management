@@ -42,6 +42,31 @@ _Her ekip üyesi kendi modülünün özelliklerini 27 Kasım'da ekler._
   çalıştırılsa da bir şey değişmez.
 - **Geçmiş araması** tarih aralığı, departman, durum ve çalışana göre süzülür; sayfa başına en fazla 100 kayıt.
 
+### Kimlik, güvenlik ve gece görevi
+
+| Özellik | Uç nokta | Kim kullanır |
+|---|---|---|
+| E-posta ve şifreyle giriş, JWT token | `POST /api/auth/login` | Herkese açık |
+| Kendi profilini görme | `GET /api/me` | Giriş yapmış herkes |
+| Kendi şifresini değiştirme (bonus) | `PUT /api/me/password` | Giriş yapmış herkes |
+| Süresi dolan iptal taleplerini sonuçsuz yapma (T5) | Gece görevi, her gece 00:05 | Sistem |
+| Sağlık kontrolü | `GET /actuator/health` | Herkese açık |
+
+- **Giriş:** şifreler BCrypt ile saklanır. Kayıtlı olmayan e-posta, yanlış şifre ve pasif çalışan aynı
+  cevabı alır (401 `INVALID_CREDENTIALS`); dışarıdan hangi e-postanın kayıtlı olduğu anlaşılmaz.
+- **Token:** HS256 ile imzalı JWT, 60 dakika geçerli; içinde çalışan id'si, rol ve e-posta vardır.
+  Doğrulamayı Spring Security'nin OAuth2 Resource Server filtresi yapar. İmzalama anahtarı yalnızca
+  `.env`'deki `JWT_SECRET`'tan gelir; 32 bayttan kısaysa uygulama açılmaz.
+- **Yetki:** giriş, Swagger ve sağlık adresi dışındaki her adres token ister (yoksa 401). Rol kontrolü
+  `@PreAuthorize` ile yapılır (yetki yoksa 403); "bu kayıt onun mu, ekibinden mi" kontrolü Handler'dadır.
+  401 ve 403 de diğer hatalarla aynı JSON biçimindedir. Her endpoint'in rol yetkisi
+  `RoleBasedAuthorizationIntegrationTest`'te tek tabloda test edilir.
+- **Kim olduğu:** Handler'lar giriş yapanı `CurrentUserProvider` arayüzünden alır; Spring Security'yi
+  bilmez. REST yerine SOAP ya da gRPC gelse de Handler'lar değişmez.
+- **Gece görevi:** her gece 00:05'te, başlangıç günü gelen ve karara bağlanmamış iptal talepleri
+  sonuçsuz olur, izin onaylı olarak kullanılır. Her talep kendi transaction'ında işlenir; biri hata verirse
+  sadece o geri alınır ve ertesi gece yeniden denenir (T5).
+
 Bütün uç noktaların istek ve cevap örnekleri Swagger UI'dadır.
 
 ## Kullanılan Teknolojiler
@@ -89,7 +114,28 @@ ER diyagramı, her kısıtın koruduğu iş kuralı, sorgu incelemesi ve indeks 
 
 ## Kurulum ve Çalıştırma
 
-_Ön koşullar, `.env` ayarı, Docker Compose ve uygulamayı başlatma. Ayrıntı: `docs/DEPLOYMENT.md`._
+Ayrıntılı adımlar, profiller, Payara Micro ve sorun giderme: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+**Ön koşullar:** JDK 21 (`JAVA_HOME` JDK 21'i göstermeli), Docker Desktop, Git. Maven gerekmez (`mvnw`).
+
+```bash
+git clone https://github.com/software-lecture-labs/employee-vacation-management.git
+cd employee-vacation-management
+copy .env.example .env          # macOS / Linux: cp .env.example .env
+```
+
+`.env`'de doldurulacaklar: Supabase bağlantısı (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`; özel mesajla
+alınır), `JWT_SECRET` (en az 32 bayt: `openssl rand -base64 48`), demo için `DEMO_PASSWORD`.
+
+| Yol | Komut | Adres |
+|---|---|---|
+| Gömülü Tomcat | `mvnw.cmd clean package -DskipTests` → `java -jar target/employee-vacation-management.war --spring.profiles.active=dev` | http://localhost:8080/swagger-ui.html |
+| Docker (Supabase) | `docker compose --profile app up -d --build` | http://localhost:8080/swagger-ui.html |
+| Docker (internetsiz) | `SPRING_PROFILES_ACTIVE=local` ile `docker compose --profile app --profile local-db up -d --build` | http://localhost:8080/swagger-ui.html |
+| Payara Micro (bonus) | `java -jar payara-micro.jar --deploy target/employee-vacation-management.war --port 8081` | http://localhost:8081/employee-vacation-management/swagger-ui.html |
+
+Uygulamanın ayakta olduğu: `GET /actuator/health` → `{"status":"UP"}`. Swagger'da `POST /api/auth/login`
+ile giriş yapıp cevaptaki `accessToken`'ı **Authorize** düğmesine yapıştırın.
 
 ## Demo Kullanıcıları
 
@@ -128,6 +174,7 @@ _Beş transactional işlem (T1–T5) ve rollback testleri._
 | T2 | Onaylı iznin iptali (şirket adına iptal veya iptal talebinin kabulü): durum, geçmiş satırı, gün iadesi | İzin APPROVED (veya CANCEL_REQUESTED) kalır, geçmiş satırı ve iade hareketi oluşmaz, gün iade edilmez | `LeaveCancellationIntegrationTest` |
 | T3 | Yıllık hak ediş: bütün aktif çalışanlara hak yazılır, çalıştırma kaydedilir | Hiçbir çalışana hak yazılmaz, çalıştırma kaydı oluşmaz; yıl yeniden çalıştırılabilir | `RunAnnualAccrualIntegrationTest` |
 | T4 | Çalışan ekleme: çalışan, ilk şifre ve bu yılın bakiyeleri | Çalışan da oluşmaz; e-posta yeniden kullanılabilir | `CreateEmployeeIntegrationTest` |
+| T5 | Gece görevi: süresi dolan her iptal talebi sonuçsuz olur, geçmişe yazılır | Bilerek tek transaction değil: her talep kendi transaction'ında (`REQUIRES_NEW`); hata veren talebin durumu ve geçmiş satırı geri alınır, diğer talepler sonuçsuz olur, hatalı talep ertesi gece yeniden denenir | `ExpireCancellationRequestsIntegrationTest` |
 
 ## Testleri Çalıştırma
 
