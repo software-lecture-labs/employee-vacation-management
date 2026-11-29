@@ -3,6 +3,7 @@ package com.dogus.vacation.infrastructure.persistence;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 
 import com.dogus.vacation.domain.model.Employee;
 import com.dogus.vacation.domain.model.LeaveRequest;
@@ -37,6 +38,18 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
     /** {@link #existsOverlapping}'in Spring Data sorgusu; doğrudan çağırmayın. */
     boolean existsByEmployeeAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
             Employee employee, Collection<LeaveRequestStatus> statuses, LocalDate endDate, LocalDate startDate);
+
+    /**
+     * Gece görevinin işleyeceği talepler (FR-31): verilen durumda olup başlangıcı en geç
+     * {@code today} olanların id'leri, başlangıca göre sıralı. Sadece id döner; her talep
+     * ayrı transaction'da yeniden okunur (T5).
+     */
+    @Query("""
+            select lr.id from LeaveRequest lr
+            where lr.status = :status and lr.startDate <= :today
+            order by lr.startDate, lr.id""")
+    List<Long> findIdsByStatusStartingOnOrBefore(@Param("status") LeaveRequestStatus status,
+                                                 @Param("today") LocalDate today);
 
     /**
      * Çalışanın bir izin türünde, başlangıcı verilen aralıkta olan ve durumu verilenlerden biri
