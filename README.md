@@ -163,7 +163,17 @@ bu yıl için T3 yine çalıştırılabilir.
 
 ## API Dokümantasyonu
 
-_Swagger UI adresi ve örnek istekler. Ayrıntı: `docs/API_DOCUMENTATION.md`._
+Uygulama çalışırken bütün uçlar, açıklamaları ve örnek istek/cevaplarıyla Swagger UI'dadır:
+**http://localhost:8080/swagger-ui.html** (OpenAPI JSON: `/v3/api-docs`).
+
+1. `POST /api/auth/login` ile demo kullanıcılardan biriyle giriş yapın; cevaptaki `accessToken`'ı kopyalayın.
+2. Swagger'da sağ üstteki **Authorize** düğmesine token'ı yapıştırın (`Bearer` yazmadan).
+3. Örneğin Ayşe olarak `POST /api/leave-requests` ile talep açın, Ahmet olarak
+   `GET /api/leave-requests/pending` ve `POST /api/leave-requests/{id}/approve` ile onaylayın.
+
+Bütün hatalar aynı JSON biçiminde döner (`timestamp`, `status`, `code`, `message`, `path`,
+`fieldErrors`). Rol–uç tablosu, hata kodları, durum geçişleri ve `curl` ile örnek akış:
+[`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md).
 
 ## Transaction Senaryoları
 
@@ -171,6 +181,7 @@ _Beş transactional işlem (T1–T5) ve rollback testleri._
 
 | # | İşlem | Bir adım hata verirse | Rollback testi |
 |---|---|---|---|
+| T1 | İzin onayı: durum, geçmiş satırı, bakiye düşümü | Talep PENDING kalır, geçmiş satırı ve bakiye hareketi oluşmaz, bakiye değişmez (örneğin onay anında bakiye yetmezse) | `LeaveDecisionIntegrationTest` (senaryo A ve B), `ConcurrentApprovalIntegrationTest` (senaryo C) |
 | T2 | Onaylı iznin iptali (şirket adına iptal veya iptal talebinin kabulü): durum, geçmiş satırı, gün iadesi | İzin APPROVED (veya CANCEL_REQUESTED) kalır, geçmiş satırı ve iade hareketi oluşmaz, gün iade edilmez | `LeaveCancellationIntegrationTest` |
 | T3 | Yıllık hak ediş: bütün aktif çalışanlara hak yazılır, çalıştırma kaydedilir | Hiçbir çalışana hak yazılmaz, çalıştırma kaydı oluşmaz; yıl yeniden çalıştırılabilir | `RunAnnualAccrualIntegrationTest` |
 | T4 | Çalışan ekleme: çalışan, ilk şifre ve bu yılın bakiyeleri | Çalışan da oluşmaz; e-posta yeniden kullanılabilir | `CreateEmployeeIntegrationTest` |
