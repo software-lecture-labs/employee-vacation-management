@@ -54,9 +54,9 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | FR-18 | Bekleyen talebi geri çekme | `POST /api/leave-requests/{id}/withdraw` | `WithdrawLeave` | Bilge | #130 |
 | ✅ | FR-19 | Kendi taleplerini listeleme ve detay | `GET /api/leave-requests/mine`, `GET /api/leave-requests/{id}` | `GetMyLeaves`, `GetLeaveDetail` | Bilge | #129 |
 | ✅ | FR-20 | Onay bekleyenler listesi | `GET /api/leave-requests/pending` | `GetPendingApprovals` | Bilge | #131 |
-| ✅ | FR-21 | Onay ve bakiye düşümü (T1) | `POST /api/leave-requests/{id}/approve` | `ApproveLeave` | Bilge | #132 |
-| ✅ | FR-22 | Gerekçeli red | `POST /api/leave-requests/{id}/reject` | `RejectLeave` | Bilge | #132 |
-| ✅ | FR-24 | Kendi talebini onaylayamama | `approve` ve `reject` (403) | `ApproveLeave`, `RejectLeave` | Bilge | #132 |
+| ✅ | FR-21 | Onay ve bakiye düşümü (T1) | `POST /api/leave-requests/{id}/approve` | `ApproveLeave` | Bilge | #133 |
+| ✅ | FR-22 | Gerekçeli red | `POST /api/leave-requests/{id}/reject` | `RejectLeave` | Bilge | #133 |
+| ✅ | FR-24 | Kendi talebini onaylayamama | `approve` ve `reject` (403) | `ApproveLeave`, `RejectLeave` | Bilge | #133 |
 
 ### 1.5 İptal
 
@@ -95,11 +95,11 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ⬜ | BR-02 | Resmi tatiller izin gününden düşülür (bonus) | `HolidayAwareWorkingDayCalculator` | Sude | |
 | ✅ | BR-03 | Yıllık ve mazeret izni bakiyeden düşer; hastalık ve ücretsiz izin düşmez | `LeaveBalanceService` | Zehra | #97 |
 | ✅ | BR-04 | Mazeret izni yılda en fazla 5 gün | `SubmitLeaveHandler` | Bilge | #128 |
-| ✅ | BR-05 | Bakiye negatife düşmez; talepte ve onayda iki kez kontrol edilir | `SubmitLeaveHandler`, `LeaveBalanceService.deduct` | Bilge, Zehra | #128, #132 |
+| ✅ | BR-05 | Bakiye negatife düşmez; talepte ve onayda iki kez kontrol edilir | `SubmitLeaveHandler`, `LeaveBalanceService.deduct` | Bilge, Zehra | #128, #133 |
 | ✅ | BR-06 | Geçmiş tarihe talep yok, bitiş başlangıçtan önce olamaz, en fazla 30 iş günü | `SubmitLeaveValidator` | Bilge | #95, #128 |
 | ✅ | BR-07 | Onaylayıcı sırası: İK'nın talebini başka bir İK, diğerlerini yönetici, yöneticisi yoksa İK onaylar | `ApproverResolver` | Bilge | #94 |
 | ✅ | BR-08 | Onaylı izin sadece başlangıçtan önce iptal edilebilir | `LeaveRequest` (`cancel`, `requestCancellation`, `approveCancellationRequest`); `CancelLeaveHandler`, `RequestLeaveCancellationHandler`, `ApproveLeaveCancellationHandler` | Sude | #122 |
-| ✅ | BR-09 | Red ve iptalde gerekçe zorunlu | `RejectLeaveValidator`, `CancelLeaveValidator`, `RequestLeaveCancellationValidator` | Bilge, Sude | #122, #132 |
+| ✅ | BR-09 | Red ve iptalde gerekçe zorunlu | `RejectLeaveValidator`, `CancelLeaveValidator`, `RequestLeaveCancellationValidator` | Bilge, Sude | #122, #133 |
 | ✅ | BR-10 | Pasif çalışan giriş yapamaz, talep açamaz | `LoginHandler`, `SubmitLeaveHandler` | Onur, Bilge | #104, #128 |
 | ⬜ | BR-11 | Yıllık hak ediş aynı yıl iki kez çalıştırılamaz | `RunAnnualAccrualHandler`, `annual_accrual_runs` tablosu | Zehra | |
 | ⬜ | BR-12 | Kullanılmayan yıllık izin sonraki yıla devreder (bonus) | `RunCarryOverHandler`, `LeaveBalanceService.carryOver` | Zehra | |
@@ -136,7 +136,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 
 | Durum | Kod | İşlem | Use case | Geri alınan durum (rollback senaryosu) | Rollback testi | Sorumlu | PR |
 |---|---|---|---|---|---|---|---|
-| ✅ | T1 | İzin onayı: durum, geçmiş, bakiye düşümü | `ApproveLeave` | Bakiye yetmezse talep PENDING kalır, geçmiş satırı ve bakiye hareketi oluşmaz | `LeaveDecisionIntegrationTest.scenarioA_whenTheBalanceNoLongerCoversTheRequestTheApprovalIsRolledBack`, `...scenarioB_whenTheHistoryCannotBeWrittenNothingChanges` | Bilge | #132 |
+| ✅ | T1 | İzin onayı: durum, geçmiş, bakiye düşümü | `ApproveLeave` | Bakiye yetmezse talep PENDING kalır, geçmiş satırı ve bakiye hareketi oluşmaz | `LeaveDecisionIntegrationTest.scenarioA_whenTheBalanceNoLongerCoversTheRequestTheApprovalIsRolledBack`, `...scenarioB_whenTheHistoryCannotBeWrittenNothingChanges` | Bilge | #133 |
 | ✅ | T2 | Onaylı iznin iptali: durum, geçmiş, bakiye iadesi | `CancelLeave`, `ApproveLeaveCancellation` | Herhangi bir adım hata verirse izin APPROVED kalır, gün iade edilmez | `LeaveCancellationIntegrationTest.aFailureInTheRefundRollsBackTheCancellation`, `...aFailureInTheRefundKeepsTheCancellationRequestOpen` | Sude | #122 |
 | ✅ | T3 | Yıllık hak ediş: tüm aktif çalışanlar | `RunAnnualAccrual` | Bir çalışanda hata olursa hiçbir çalışana hak yazılmaz | `RunAnnualAccrualIntegrationTest.aFailureHalfwayRollsBackEverythingAndTheYearCanBeRunAgain` | Zehra | #108 |
 | ✅ | T4 | Çalışan ekleme ve ilk bakiyeler | `CreateEmployee` | Bakiye adımı hata verirse çalışan da oluşmaz | `CreateEmployeeIntegrationTest.aFailureInTheBalanceStepRollsBackTheEmployee` | Sude | #119 |
