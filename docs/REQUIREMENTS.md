@@ -18,7 +18,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 |---|---|---|---|---|---|---|
 | ✅ | FR-01 | E-posta ve şifreyle giriş | `POST /api/auth/login` | `Login` | Onur | #104 |
 | ✅ | FR-02 | Şifreler BCrypt ile saklanır | `PasswordEncoder` (BCrypt) | `Login` | Onur | #104 |
-| ✅ | FR-03 | Rol bazlı koruma, 401 / 403 | `SecurityConfig`, `@PreAuthorize` | Tüm endpoint'ler | Onur | #104 |
+| ✅ | FR-03 | Rol bazlı koruma, 401 / 403 | `SecurityConfig`, `@PreAuthorize`, `RoleBasedAuthorizationIntegrationTest` | Tüm endpoint'ler | Onur | #104, #133 |
 | ✅ | FR-04 | JWT üretimi ve doğrulama | `SecurityConfig` (OAuth2 Resource Server, HS256) | `Login` | Onur | #104 |
 | ✅ | FR-11 | Kendi profilini görme | `GET /api/me` | `GetMyProfile` | Onur | #104 |
 
