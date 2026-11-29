@@ -82,7 +82,11 @@ class RoleBasedAuthorizationIntegrationTest extends AbstractIntegrationTest {
 
             new Endpoint(HttpMethod.POST, "/api/leave-requests", EVERYONE),
             new Endpoint(HttpMethod.GET, "/api/leave-requests/mine", EVERYONE),
+            new Endpoint(HttpMethod.GET, "/api/leave-requests/pending", MANAGER_OR_HR),
             new Endpoint(HttpMethod.GET, "/api/leave-requests" + ID, EVERYONE),
+            new Endpoint(HttpMethod.POST, "/api/leave-requests" + ID + "/withdraw", EVERYONE),
+            new Endpoint(HttpMethod.POST, "/api/leave-requests" + ID + "/approve", MANAGER_OR_HR),
+            new Endpoint(HttpMethod.POST, "/api/leave-requests" + ID + "/reject", MANAGER_OR_HR),
             new Endpoint(HttpMethod.GET, "/api/leave-requests/history", HR),
 
             new Endpoint(HttpMethod.POST, "/api/leave-requests" + ID + "/cancel", MANAGER_OR_HR),
