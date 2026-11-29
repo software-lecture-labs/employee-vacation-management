@@ -185,7 +185,7 @@ Giriş yapan kullanıcı token'la tanınıyor, rolü token'dan okunuyor; Handler
 **Sunumda anlatacağım tek cümle:**
 Gece görevi her talebi kendi transaction'ında işliyor; bir talep bozuksa sadece o geri alınıyor, diğerleri sonuçsuz oluyor ve bozuk talep ertesi gece yeniden deneniyor.
 **Açık kalanlar:**
-- FR-30'un acil bayrağı Bilge'nin #131'iyle geldi; FR-30 ve BR-18 #138'de işaretlendi.
+- FR-30'un acil bayrağı Bilge'nin #131'iyle geldi; FR-30 ve BR-18 #139'da işaretlendi.
 
 ## 29 Kasım 2026 — test(security): bütün endpoint'lerin rol yetkisi (#134)
 **İlgili gereksinimler:** FR-03
@@ -211,7 +211,7 @@ Gece görevi her talebi kendi transaction'ında işliyor; bir talep bozuksa sade
 **Sunumda anlatacağım tek cümle:**
 Plan tablosundaki her endpoint'in yetkisi tek bir parametreli testte; bir rol kısıtı unutulursa test kırmızı oluyor.
 **Açık kalanlar:**
-- Bilge'nin `/pending`, `/approve`, `/reject` ve `/withdraw` uç noktaları #138'de eklendi; tablo 30 uç nokta, 120 test.
+- Bilge'nin `/pending`, `/approve`, `/reject` ve `/withdraw` uç noktaları #139'da eklendi; tablo 30 uç nokta, 120 test.
 
 ## 29 Kasım 2026 — build(docker): Docker imajı, compose, sağlık kontrolü ve Swagger açıklaması (#135)
 **İlgili gereksinimler:** NFR-09 (kurulum), NFR-04 · Kriter 9 (uygulama sunucusu: gömülü Tomcat, Docker)
@@ -296,7 +296,7 @@ Aynı WAR dosyası gömülü Tomcat'te, Docker'da ve (bonus) Payara Micro'da ça
 - Payara denemesinin sonucu `DEPLOYMENT.md`'nin "Sonuç" kısmına yazılacak.
 - NFR-04, son Sonar taramasında "hard-coded password" uyarısı olmadığı görülünce işaretlenecek.
 
-## 29 Kasım 2026 — chore: #134–#137'yi dev'e taşı, FR-30 ve BR-18'i işaretle (#138)
+## 29 Kasım 2026 — chore: #134–#137'yi dev'e taşı, FR-30 ve BR-18'i işaretle (#139)
 **İlgili gereksinimler:** FR-03, FR-05, FR-30, BR-18 · NFR-09
 **Use case(ler):** Yok
 **Ne yaptım:**
