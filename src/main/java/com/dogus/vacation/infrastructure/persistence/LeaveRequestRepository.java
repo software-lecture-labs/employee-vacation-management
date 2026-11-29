@@ -8,6 +8,7 @@ import com.dogus.vacation.domain.model.Employee;
 import com.dogus.vacation.domain.model.LeaveRequest;
 import com.dogus.vacation.domain.model.LeaveType;
 import com.dogus.vacation.domain.model.enums.LeaveRequestStatus;
+import com.dogus.vacation.domain.model.enums.Role;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -62,4 +63,28 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
     /** {@link #findByEmployee} ile aynı, sadece verilen durumdakiler. */
     @EntityGraph(attributePaths = {"employee", "leaveType"})
     Page<LeaveRequest> findByEmployeeAndStatus(Employee employee, LeaveRequestStatus status, Pageable pageable);
+
+    /**
+     * Verilen kişinin karar verebileceği talepler (FR-20). {@code ApproverResolver}'daki kuralın
+     * sorgu hâli (BR-07):
+     * <ul>
+     *   <li>İK olmayan çalışanın talebi → onun aktif yöneticisi.</li>
+     *   <li>Yöneticisi olmayan veya yöneticisi pasif çalışanın talebi → herhangi bir İK.</li>
+     *   <li>İK'nın talebi → kendisi dışındaki herhangi bir İK.</li>
+     * </ul>
+     * Çalışan ve izin türü aynı sorguda gelir.
+     */
+    @EntityGraph(attributePaths = {"employee", "leaveType"})
+    @Query("""
+            select lr from LeaveRequest lr join lr.employee e left join e.manager m
+            where lr.status in :statuses and (
+                (m = :actor and m.active = true and e.role <> :hrRole)
+                or (:actorIsHr = true and (
+                    (e.role = :hrRole and e <> :actor)
+                    or (e.role <> :hrRole and (m is null or m.active = false)))))""")
+    Page<LeaveRequest> findDecidableBy(@Param("actor") Employee actor,
+                                       @Param("actorIsHr") boolean actorIsHr,
+                                       @Param("hrRole") Role hrRole,
+                                       @Param("statuses") Collection<LeaveRequestStatus> statuses,
+                                       Pageable pageable);
 }
