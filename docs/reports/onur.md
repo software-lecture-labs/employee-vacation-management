@@ -185,9 +185,9 @@ Giriş yapan kullanıcı token'la tanınıyor, rolü token'dan okunuyor; Handler
 **Sunumda anlatacağım tek cümle:**
 Gece görevi her talebi kendi transaction'ında işliyor; bir talep bozuksa sadece o geri alınıyor, diğerleri sonuçsuz oluyor ve bozuk talep ertesi gece yeniden deneniyor.
 **Açık kalanlar:**
-- BR-18 ve FR-30, Bilge'nin #131'i (acil bayrağı) birleşince işaretlenecek.
+- FR-30'un acil bayrağı Bilge'nin #131'iyle geldi; FR-30 ve BR-18 #138'de işaretlendi.
 
-## 29 Kasım 2026 — test(security): bütün endpoint'lerin rol yetkisi (#133)
+## 29 Kasım 2026 — test(security): bütün endpoint'lerin rol yetkisi (#134)
 **İlgili gereksinimler:** FR-03
 **Use case(ler):** Yok (test)
 **Ne yaptım:**
@@ -211,9 +211,9 @@ Gece görevi her talebi kendi transaction'ında işliyor; bir talep bozuksa sade
 **Sunumda anlatacağım tek cümle:**
 Plan tablosundaki her endpoint'in yetkisi tek bir parametreli testte; bir rol kısıtı unutulursa test kırmızı oluyor.
 **Açık kalanlar:**
-- Bilge'nin `GET /api/leave-requests/pending` (#131) ve onay/red endpoint'leri birleşince tabloya eklenecek.
+- Bilge'nin `/pending`, `/approve`, `/reject` ve `/withdraw` uç noktaları #138'de eklendi; tablo 30 uç nokta, 120 test.
 
-## 29 Kasım 2026 — build(docker): Docker imajı, compose, sağlık kontrolü ve Swagger açıklaması (#134)
+## 29 Kasım 2026 — build(docker): Docker imajı, compose, sağlık kontrolü ve Swagger açıklaması (#135)
 **İlgili gereksinimler:** NFR-09 (kurulum), NFR-04 · Kriter 9 (uygulama sunucusu: gömülü Tomcat, Docker)
 **Use case(ler):** Yok (altyapı)
 **Ne yaptım:**
@@ -243,7 +243,7 @@ Uygulama aynı WAR dosyasıyla hem `java -jar` ile hem Docker'da çalışıyor; 
 **Açık kalanlar:**
 - Temiz bilgisayarda kurulum provası (NFR-09, Sude) bu dosyalarla yapılacak.
 
-## 29 Kasım 2026 — feat(auth): kendi şifresini değiştirme, bonus (#135)
+## 29 Kasım 2026 — feat(auth): kendi şifresini değiştirme, bonus (#136)
 **İlgili gereksinimler:** FR-05 (bonus) · FR-02 · BR-10
 **Use case(ler):** `ChangeMyPasswordRequest`, `ChangeMyPasswordResponse`, `ChangeMyPasswordHandler`, `ChangeMyPasswordValidator`
 **Ne yaptım:**
@@ -271,7 +271,7 @@ Uygulama aynı WAR dosyasıyla hem `java -jar` ile hem Docker'da çalışıyor; 
 **Açık kalanlar:**
 - Yok
 
-## 29 Kasım 2026 — docs(deploy): DEPLOYMENT.md, README bölümü ve Payara Micro denemesi (#136)
+## 29 Kasım 2026 — docs(deploy): DEPLOYMENT.md, README bölümü ve Payara Micro denemesi (#137)
 **İlgili gereksinimler:** NFR-09, NFR-04 · Kriter 3 (README), Kriter 9 (uygulama sunucusu), hoca bonusu (aynı WAR Payara'da)
 **Use case(ler):** Yok (doküman ve dağıtım ayarı)
 **Ne yaptım:**
@@ -295,3 +295,26 @@ Aynı WAR dosyası gömülü Tomcat'te, Docker'da ve (bonus) Payara Micro'da ça
 **Açık kalanlar:**
 - Payara denemesinin sonucu `DEPLOYMENT.md`'nin "Sonuç" kısmına yazılacak.
 - NFR-04, son Sonar taramasında "hard-coded password" uyarısı olmadığı görülünce işaretlenecek.
+
+## 29 Kasım 2026 — chore: #134–#137'yi dev'e taşı, FR-30 ve BR-18'i işaretle (#138)
+**İlgili gereksinimler:** FR-03, FR-05, FR-30, BR-18 · NFR-09
+**Use case(ler):** Yok
+**Ne yaptım:**
+- #134 (yetki testleri), #135 (Docker), #136 (şifre değiştirme) ve #137 (dokümanlar) zincirli açılmıştı ve base'leri `dev`'e çevrilmeden birleşti; 13 commit güncel `dev`'in üzerine alındı, içerik değişmedi.
+- Yetki tablosuna Bilge'nin dört yeni uç noktası eklendi: `GET /pending`, `POST /approve`, `POST /reject` (yönetici ve İK), `POST /withdraw` (herkes). Tablo 30 uç nokta, 120 test.
+- `REQUIREMENTS.md`: FR-30 (#131) ve BR-18 (#131, #132) ✅; PR numaraları gerçek numaralarla düzeltildi.
+- Bu rapordaki PR numaraları düzeltildi (#133 → #134, #134 → #135, #135 → #136, #136 → #137).
+**Validator'a koyduğum kurallar:**
+- Yok
+**Handler'daki kurallar ve transaction:**
+- Yok
+**Neden böyle yaptım (tasarım kararları):**
+- #103'te yaşanan durum tekrarlandı: zincirli PR'larda önce alttaki birleşti, üsttekiler base'leri `dev`'e çevrilmeden birleştirildi. Değişiklikler kaybolmadı ama `dev`'e ulaşmadı; tek PR ile taşındı.
+**Testler:**
+- `RoleBasedAuthorizationIntegrationTest` (120), taşınan bütün testler aynen.
+**Karşılaştığım sorun ve çözümü:**
+- Sorun: CONTRIBUTING.md'deki "base'i `dev` olmayan PR birleştirilmez" kuralına rağmen zincirli PR'lar yine önceki branch'lere birleşti. Çözüm: commit'ler `dev`'e yeniden uygulandı; bundan sonra zincirli PR açmak yerine her PR `dev`'e açılıp sırayla birleştirilecek.
+**Sunumda anlatacağım tek cümle:**
+Zincirli PR'larda base'in `dev`'e çevrilmesi unutulursa değişiklik ana dala ulaşmıyor; bunu iki kez yaşadık ve her seferinde fark edip düzelttik.
+**Açık kalanlar:**
+- Yok

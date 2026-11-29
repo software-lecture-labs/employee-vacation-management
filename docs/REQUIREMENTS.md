@@ -6,7 +6,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 - ⬜ henüz karşılanmadı · ✅ karşılandı (kod `dev`'e birleşti, testi var, Swagger'da çalışıyor)
 - Bir satır yalnızca onu karşılayan PR birleştiğinde, o PR'ın son commit'inde ✅ yapılır ve PR numarası yazılır.
 
-**Özet:** Zorunlu FR 28 / 34 · Bonus FR 1 / 4 · İş kuralı 14 / 18 · Kalite gereksinimi 2 / 11
+**Özet:** Zorunlu FR 29 / 34 · Bonus FR 1 / 4 · İş kuralı 15 / 18 · Kalite gereksinimi 2 / 11
 
 ---
 
@@ -18,7 +18,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 |---|---|---|---|---|---|---|
 | ✅ | FR-01 | E-posta ve şifreyle giriş | `POST /api/auth/login` | `Login` | Onur | #104 |
 | ✅ | FR-02 | Şifreler BCrypt ile saklanır | `PasswordEncoder` (BCrypt) | `Login` | Onur | #104 |
-| ✅ | FR-03 | Rol bazlı koruma, 401 / 403 | `SecurityConfig`, `@PreAuthorize`, `RoleBasedAuthorizationIntegrationTest` | Tüm endpoint'ler | Onur | #104, #133 |
+| ✅ | FR-03 | Rol bazlı koruma, 401 / 403 | `SecurityConfig`, `@PreAuthorize`, `RoleBasedAuthorizationIntegrationTest` | Tüm endpoint'ler | Onur | #104, #134, #138 |
 | ✅ | FR-04 | JWT üretimi ve doğrulama | `SecurityConfig` (OAuth2 Resource Server, HS256) | `Login` | Onur | #104 |
 | ✅ | FR-11 | Kendi profilini görme | `GET /api/me` | `GetMyProfile` | Onur | #104 |
 
@@ -66,7 +66,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | FR-25 | İptal talebi açma | `POST /api/leave-requests/{id}/cancel-request` | `RequestLeaveCancellation` | Sude || #122 |
 | ✅ | FR-28 | İptal talebini kabul ve red (T2) | `POST .../cancel-request/approve`, `POST .../cancel-request/reject` | `ApproveLeaveCancellation`, `RejectLeaveCancellation` | Sude || #122 |
 | ✅ | FR-29 | İptal talebinden vazgeçme | `POST .../cancel-request/withdraw` | `WithdrawLeaveCancellation` | Sude || #122 |
-| ⬜ | FR-30 | Yaklaşan iptal talebi uyarısı | `GET /api/leave-requests/pending` içinde acil bayrağı | `CancellationUrgencyPolicy` | Onur | |
+| ✅ | FR-30 | Yaklaşan iptal talebi uyarısı | `GET /api/leave-requests/pending` içinde acil bayrağı | `CancellationUrgencyPolicy` | Onur | #131 |
 | ✅ | FR-31 | Gece zamanlanmış görev: süresi dolan iptal talebi sonuçsuz olur (T5) | Zamanlayıcı, her gece 00:05 | `ExpireCancellationRequests` | Onur | #132 |
 
 ### 1.6 İzin geçmişi
@@ -80,7 +80,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 
 | Durum | Kod | Gereksinim | Endpoint / bileşen | Use case | Sorumlu | PR |
 |---|---|---|---|---|---|---|
-| ✅ | FR-05 | Kendi şifresini değiştirme | `PUT /api/me/password` | `ChangeMyPassword` | Onur | #135 |
+| ✅ | FR-05 | Kendi şifresini değiştirme | `PUT /api/me/password` | `ChangeMyPassword` | Onur | #136, #138 |
 | ⬜ | FR-36 | Ekip izin takvimi | `GET /api/reports/team-calendar` | `GetTeamCalendar` | Bilge | |
 | ⬜ | FR-37 | Departman izin raporu | `GET /api/reports/department-usage` | `GetDepartmentUsageReport` | Bilge | |
 | ⬜ | FR-38 | Resmi tatiller | `GET`, `POST /api/public-holidays` | `ListPublicHolidays`, `CreatePublicHoliday` | Sude | |
@@ -108,7 +108,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | BR-15 | İptal yetkisi: yönetici; yöneticisi yoksa İK; İK'nın iznini başka bir İK | `ApproverResolver` (BR-07 ile aynı kural; `CancelLeaveHandler`) | Sude | #122 |
 | ✅ | BR-16 | Her durum değişikliği aynı transaction'da geçmişe yazılır; yazılamazsa değişiklik geri alınır | `LeaveHistoryService` | Zehra | #98 |
 | ✅ | BR-17 | İptal talebine onaylayıcı karar verir; günler sadece kabul edilince iade edilir | `ApproveLeaveCancellationHandler`, `RejectLeaveCancellationHandler` | Sude | #122 |
-| ⬜ | BR-18 | Başlangıca 3 gün veya daha az kalan iptal talebi acil gösterilir; başlangıç günü gelirse sonuçsuz olur | `CancellationUrgencyPolicy`, `ExpireCancellationRequestsHandler` | Onur | |
+| ✅ | BR-18 | Başlangıca 3 gün veya daha az kalan iptal talebi acil gösterilir; başlangıç günü gelirse sonuçsuz olur | `CancellationUrgencyPolicy`, `ExpireCancellationRequestsHandler` | Onur | #131, #132 |
 
 ---
 
