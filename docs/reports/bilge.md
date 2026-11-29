@@ -292,3 +292,26 @@ Onayda durum, geçmiş ve bakiye tek transaction'da değişir; bakiye yetmezse �
 Aynı talebe iki onay aynı anda gelirse `@Version` ikincisini durdurur; bakiye iki kez düşmez.
 **Açık kalanlar:**
 - Yok
+
+## 29 Kasım 2026 — docs(swagger): izin talebi uçlarına açıklama ve örnekler (#140)
+**İlgili gereksinimler:** #59 (Swagger örnekleri); FR-14 – FR-24 uçlarının dokümantasyonu
+**Use case(ler):** Kod değişmedi; `LeaveRequestController`'ın 7 ucu belgelendi
+**Ne yaptım:**
+- `api/docs/LeaveRequestApi`: 7 uç için özet, açıklama, parametre açıklamaları ve her cevap kodu (201/200, 400, 401, 403, 404, 409, 422) için örnek.
+- `api/docs/LeaveRequestExamples`: örnek istek ve cevap JSON'ları; hata mesajları kodun döndürdüğü metinlerle aynı.
+- `LeaveRequestController` artık `LeaveRequestApi`'yi uyguluyor; Swagger anotasyonları Controller'ı kalabalıklaştırmıyor.
+**Validator'a koyduğum kurallar:**
+- Yok (sadece dokümantasyon).
+**Handler'daki kurallar ve transaction:**
+- Yok (davranış değişmedi).
+**Neden böyle yaptım (tasarım kararları):**
+- Ekibin diğer modülleriyle aynı düzen: anotasyonlar arayüzde, örnekler ayrı sabit sınıfında.
+- Onay ucunda 409'un iki sebebi var (talep bekleyen değil, aynı anda iki onay); ikisini de ayrı örnek olarak gösterdim.
+**Testler:**
+- `OpenApiDocumentationTest`'e 7 uç eklendi: her ucun özeti ve etiketi var, parametreler açıklamalı, başarı örneğinin alanları Response record'uyla birebir aynı, her hata örneği `ErrorResponse` biçiminde; iç içe görünümler (`LeaveRequestView`, `PendingApprovalView`, `HistoryEntryView`) ve istek gövdeleri (`SubmitLeaveRequest`, `RejectLeaveRequest`) de karşılaştırılıyor.
+**Karşılaştığım sorun ve çözümü:**
+- Örnekleri tekrar etmemek için ortak parçaları `formatted(...)` ile birleştirmek istedim ama anotasyon değerleri derleme zamanında sabit olmalı; örnekleri tam metin olarak yazdım.
+**Sunumda anlatacağım tek cümle:**
+Swagger'daki her örnek bir testle koddaki alanlara bağlı; kod değişip örnek eskirse build kırılır.
+**Açık kalanlar:**
+- Yok
