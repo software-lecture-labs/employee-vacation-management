@@ -186,3 +186,29 @@ Giriş yapan kullanıcı token'la tanınıyor, rolü token'dan okunuyor; Handler
 Gece görevi her talebi kendi transaction'ında işliyor; bir talep bozuksa sadece o geri alınıyor, diğerleri sonuçsuz oluyor ve bozuk talep ertesi gece yeniden deneniyor.
 **Açık kalanlar:**
 - BR-18 ve FR-30, Bilge'nin #131'i (acil bayrağı) birleşince işaretlenecek.
+
+## 29 Kasım 2026 — test(security): bütün endpoint'lerin rol yetkisi (#133)
+**İlgili gereksinimler:** FR-03
+**Use case(ler):** Yok (test)
+**Ne yaptım:**
+- `RoleBasedAuthorizationIntegrationTest`: plan 7.2'deki endpoint tablosunun yetki sütunu koda geçirildi; 25 endpoint, her biri için izinli roller.
+- Her endpoint için: token'sız istek 401 `AUTHENTICATION_REQUIRED`; rolü yetmeyen her rol 403 `ACTION_NOT_ALLOWED` ve veritabanında kayıt oluşmuyor; rolü yeten her rol rol engeline takılmıyor.
+- Toplam 100 parametreli test: 25 (401) + 28 (403) + 47 (izinli).
+**Validator'a koyduğum kurallar:**
+- Yok
+**Handler'daki kurallar ve transaction:**
+- Yok. İzinli rolün olmayan id ile 404 almasının nedeni: Handler'lar önce kaydı arıyor, sonra sahiplik/ekip kontrolünü yapıyor.
+**Neden böyle yaptım (tasarım kararları):**
+- Token'lar giriş yapılmadan `AccessTokenIssuer` ile üretiliyor: 100 test için 100 BCrypt karşılaştırması yapılmıyor, test hızlı.
+- Gövdeli isteklerde boş JSON gönderiliyor; doğrulama mediator'da, yani yetkiden sonra çalıştığı için 403 ile 400 karışmıyor.
+- Tablo tek yerde: yeni endpoint eklenince bir satır eklemek yeterli.
+**Testler:**
+- `RoleBasedAuthorizationIntegrationTest.withoutTokenIs401` (25)
+- `RoleBasedAuthorizationIntegrationTest.roleWithoutPermissionIs403` (28)
+- `RoleBasedAuthorizationIntegrationTest.roleWithPermissionPassesTheRoleCheck` (47)
+**Karşılaştığım sorun ve çözümü:**
+- Yok
+**Sunumda anlatacağım tek cümle:**
+Plan tablosundaki her endpoint'in yetkisi tek bir parametreli testte; bir rol kısıtı unutulursa test kırmızı oluyor.
+**Açık kalanlar:**
+- Bilge'nin `GET /api/leave-requests/pending` (#131) ve onay/red endpoint'leri birleşince tabloya eklenecek.
