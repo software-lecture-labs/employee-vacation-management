@@ -46,6 +46,17 @@ app:
     # verisi yüklenmez. Sadece ortam değişkeninden / .env'den gelir.
     password: ${DEMO_PASSWORD:}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        # Dışarı sadece sağlık adresi açılır (token istemez); env, beans gibi adresler kapalı.
+        include: health
+  endpoint:
+    health:
+      # Ayrıntı (veritabanı adresi, disk) dışarı verilmez; sadece UP / DOWN.
+      show-details: never
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
