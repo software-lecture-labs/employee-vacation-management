@@ -31,6 +31,10 @@ server:
   port: 8080
 
 app:
+  scheduling:
+    # Gece görevi (FR-31): süresi dolan iptal taleplerini sonuçsuz yapar. Saniye dakika saat gün ay haftanın-günü.
+    enabled: true
+    cancellation-expiry-cron: "0 5 0 * * *"
   security:
     jwt:
       # HS256 imzalama anahtarı, en az 32 bayt. Sadece ortam değişkeninden / .env'den gelir.
