@@ -212,3 +212,33 @@ Gece görevi her talebi kendi transaction'ında işliyor; bir talep bozuksa sade
 Plan tablosundaki her endpoint'in yetkisi tek bir parametreli testte; bir rol kısıtı unutulursa test kırmızı oluyor.
 **Açık kalanlar:**
 - Bilge'nin `GET /api/leave-requests/pending` (#131) ve onay/red endpoint'leri birleşince tabloya eklenecek.
+
+## 29 Kasım 2026 — build(docker): Docker imajı, compose, sağlık kontrolü ve Swagger açıklaması (#134)
+**İlgili gereksinimler:** NFR-09 (kurulum), NFR-04 · Kriter 9 (uygulama sunucusu: gömülü Tomcat, Docker)
+**Use case(ler):** Yok (altyapı)
+**Ne yaptım:**
+- `Dockerfile`: çok aşamalı; Maven + Temurin 21 ile derleme, `eclipse-temurin:21-jre` ile çalıştırma, root olmayan `app` kullanıcısı, `/actuator/health` ile `HEALTHCHECK`.
+- `docker-compose.yml`: `app` profili Supabase'e bağlanıyor (`dev`), `local-db` profili `postgres:17-alpine`'ı aynı `db/scripts` dosyalarıyla açıyor (internetsiz çalışma ve sunum yedeği, port 5433).
+- `.dockerignore`: `target/`, `.git/`, `.idea/` ve `.env` imaja girmiyor.
+- `spring-boot-starter-actuator`: sadece `/actuator/health` dışarı açık, ayrıntı göstermiyor; diğer actuator adresleri token'sız 401.
+- `OpenApiConfig.DESCRIPTION`: Swagger'ın ilk ekranında giriş adımları, roller, hata biçimi ve durum kodları.
+**Validator'a koyduğum kurallar:**
+- Yok
+**Handler'daki kurallar ve transaction:**
+- Yok
+**Neden böyle yaptım (tasarım kararları):**
+- İmaj derlemesinde testler atlanıyor: testler Testcontainers ile Docker istiyor, Docker içinde Docker gerekmesin diye; testler zaten CI'da ve `mvnw verify`'da koşuyor.
+- Gizli değerler imaja değil, çalışırken `.env`'den ortam değişkeni olarak giriyor (NFR-04).
+- Yerel veritabanı dışarıya 5433'ten açılıyor; bilgisayarda kurulu bir PostgreSQL ile çakışmıyor.
+- Sağlık adresi ayrıntı göstermiyor: veritabanı adresi gibi bilgiler dışarı sızmıyor.
+**Testler:**
+- `PublicEndpointsIntegrationTest.healthIsPublicAndReportsUpWithoutDetails`
+- `PublicEndpointsIntegrationTest.otherActuatorEndpointsAreNotPublic`
+- `PublicEndpointsIntegrationTest.apiDocumentationCarriesGeneralDescriptionAndBearerScheme`
+- İmaj ve compose otomatik testte değil; DEPLOYMENT.md'deki adımlarla elle denenir, sonucu PR açıklamasına yazılır.
+**Karşılaştığım sorun ve çözümü:**
+- Profil dışı bir servise `depends_on` compose'u hata verdirir; `required: false` ile `local-db` yalnızca açıksa bekleniyor.
+**Sunumda anlatacağım tek cümle:**
+Uygulama aynı WAR dosyasıyla hem `java -jar` ile hem Docker'da çalışıyor; internet yoksa `local-db` profiliyle aynı şemaya sahip yerel veritabanına bağlanıyor.
+**Açık kalanlar:**
+- Temiz bilgisayarda kurulum provası (NFR-09, Sude) bu dosyalarla yapılacak.
