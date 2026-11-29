@@ -1,0 +1,12 @@
+# İmaja girmeyecekler: derleme çıktısı, IDE, git ve gizli değerler (NFR-04).
+target/
+.git/
+.github/
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+docs/
+db/
+*.md
