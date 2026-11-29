@@ -3,15 +3,18 @@ package com.dogus.vacation.api;
 import com.dogus.vacation.application.mediator.Mediator;
 import com.dogus.vacation.application.usecase.auth.login.LoginRequest;
 import com.dogus.vacation.application.usecase.auth.login.LoginResponse;
+import com.dogus.vacation.application.usecase.auth.password.ChangeMyPasswordRequest;
 import com.dogus.vacation.application.usecase.auth.profile.GetMyProfileRequest;
 import com.dogus.vacation.application.usecase.auth.profile.GetMyProfileResponse;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Giriş ve kendi profili (FR-01, FR-11).
+ * Giriş, kendi profili ve kendi şifresi (FR-01, FR-11, FR-05).
  *
  * <p>Controller iş kuralı içermez: isteği {@link Mediator}'a verir. Giriş adresi
  * token istemez ({@code SecurityConfig}); diğer bütün adresler ister.
@@ -38,5 +41,15 @@ public class AuthController {
     @GetMapping("/api/me")
     public GetMyProfileResponse me() {
         return mediator.send(new GetMyProfileRequest());
+    }
+
+    /**
+     * Kendi şifresini değiştirme (giriş yapmış herkes). Başarılıysa 204; eksik/kısa şifre veya
+     * yeni şifre eskisiyle aynıysa 400; mevcut şifre yanlışsa 422.
+     */
+    @PutMapping("/api/me/password")
+    public ResponseEntity<Void> changePassword(@RequestBody ChangeMyPasswordRequest request) {
+        mediator.send(request);
+        return ResponseEntity.noContent().build();
     }
 }
