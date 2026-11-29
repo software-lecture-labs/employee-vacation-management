@@ -242,3 +242,31 @@ Plan tablosundaki her endpoint'in yetkisi tek bir parametreli testte; bir rol k�
 Uygulama aynı WAR dosyasıyla hem `java -jar` ile hem Docker'da çalışıyor; internet yoksa `local-db` profiliyle aynı şemaya sahip yerel veritabanına bağlanıyor.
 **Açık kalanlar:**
 - Temiz bilgisayarda kurulum provası (NFR-09, Sude) bu dosyalarla yapılacak.
+
+## 29 Kasım 2026 — feat(auth): kendi şifresini değiştirme, bonus (#135)
+**İlgili gereksinimler:** FR-05 (bonus) · FR-02 · BR-10
+**Use case(ler):** `ChangeMyPasswordRequest`, `ChangeMyPasswordResponse`, `ChangeMyPasswordHandler`, `ChangeMyPasswordValidator`
+**Ne yaptım:**
+- `PUT /api/me/password`: `{ currentPassword, newPassword }`; başarılıysa 204.
+- Yeni şifre BCrypt hash'i olarak saklanıyor; eski şifreyle giriş artık 401.
+- Yetki tablosuna (`RoleBasedAuthorizationIntegrationTest`) eklendi: giriş yapmış herkes.
+**Validator'a koyduğum kurallar:**
+- Request: mevcut şifre zorunlu (en fazla 72); yeni şifre zorunlu, 8–72 karakter (çalışan eklemedeki kuralla aynı).
+- `ChangeMyPasswordValidator`: yeni şifre mevcut şifreyle aynı olamaz → 400, alan `newPassword`.
+**Handler'daki kurallar ve transaction:**
+- `@Transactional`: pasif çalışan 422 `INACTIVE_EMPLOYEE`; mevcut şifre yanlışsa 422 `WRONG_CURRENT_PASSWORD` ve hiçbir şey değişmiyor; doğruysa yeni hash yazılıyor.
+**Neden böyle yaptım (tasarım kararları):**
+- Mevcut şifre isteniyor: açık unutulmuş bir oturumda başkası şifreyi değiştiremesin.
+- Yanlış mevcut şifre 401 değil 422: kullanıcı zaten giriş yapmış, istek geçerli ama kural izin vermiyor (plan 7.2: 400, 422).
+- Şifreler `toString`'de gizli; loga düşmüyor.
+- Alınmış token'lar süresi dolana kadar geçerli kalıyor (refresh/iptal listesi yok, plan K-8).
+**Testler:**
+- `ChangeMyPasswordValidatorTest` — aynı şifre, farklı şifre, şifrelerin loga düşmemesi
+- `ChangeMyPasswordHandlerTest` — yeni hash, yanlış mevcut şifre 422, pasif çalışan
+- `ChangeMyPasswordIntegrationTest` — değiştikten sonra eski şifre 401 / yeni 200, yanlış mevcut şifre 422, aynı/kısa şifre 400, token'sız 401
+**Karşılaştığım sorun ve çözümü:**
+- Yok
+**Sunumda anlatacağım tek cümle:**
+Şifre değiştirmek için mevcut şifre de isteniyor; yeni şifre BCrypt ile saklanıyor ve eski şifreyle giriş hemen kapanıyor.
+**Açık kalanlar:**
+- Yok
