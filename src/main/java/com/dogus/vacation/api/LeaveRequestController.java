@@ -2,6 +2,7 @@ package com.dogus.vacation.api;
 
 import java.net.URI;
 
+import com.dogus.vacation.api.docs.LeaveRequestApi;
 import com.dogus.vacation.application.mediator.Mediator;
 import com.dogus.vacation.application.usecase.leaverequest.approve.ApproveLeaveRequest;
 import com.dogus.vacation.application.usecase.leaverequest.approve.ApproveLeaveResponse;
@@ -40,7 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/leave-requests")
-public class LeaveRequestController {
+public class LeaveRequestController implements LeaveRequestApi {
 
     private final Mediator mediator;
 
@@ -50,6 +51,7 @@ public class LeaveRequestController {
 
     /** Yeni izin talebi. 201 ve yeni talebin adresi {@code Location} başlığında döner. */
     @PostMapping
+    @Override
     public ResponseEntity<SubmitLeaveResponse> submit(@RequestBody SubmitLeaveRequest request) {
         SubmitLeaveResponse response = mediator.send(request);
         URI location = URI.create("/api/leave-requests/" + response.leave().id());
@@ -58,6 +60,7 @@ public class LeaveRequestController {
 
     /** Giriş yapan çalışanın kendi talepleri, sayfalı; isteğe bağlı durum filtresi. */
     @GetMapping("/mine")
+    @Override
     public GetMyLeavesResponse mine(
             @RequestParam(required = false) LeaveRequestStatus status,
             @RequestParam(required = false) Integer page,
@@ -71,6 +74,7 @@ public class LeaveRequestController {
      */
     @GetMapping("/pending")
     @PreAuthorize("hasAnyRole('MANAGER', 'HR')")
+    @Override
     public GetPendingApprovalsResponse pending(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
@@ -79,12 +83,14 @@ public class LeaveRequestController {
 
     /** Bir talebin ayrıntısı ve durum geçmişi. */
     @GetMapping("/{id}")
+    @Override
     public GetLeaveDetailResponse detail(@PathVariable Long id) {
         return mediator.send(new GetLeaveDetailRequest(id));
     }
 
     /** Talep sahibi bekleyen talebini geri çeker. */
     @PostMapping("/{id}/withdraw")
+    @Override
     public WithdrawLeaveResponse withdraw(@PathVariable Long id) {
         return mediator.send(new WithdrawLeaveRequest(id));
     }
@@ -95,6 +101,7 @@ public class LeaveRequestController {
      */
     @PostMapping("/{id}/approve")
     @PreAuthorize("hasAnyRole('MANAGER', 'HR')")
+    @Override
     public ApproveLeaveResponse approve(@PathVariable Long id) {
         return mediator.send(new ApproveLeaveRequest(id));
     }
@@ -102,6 +109,7 @@ public class LeaveRequestController {
     /** Bekleyen talebi gerekçeyle reddeder; gerekçe zorunlu (BR-09). */
     @PostMapping("/{id}/reject")
     @PreAuthorize("hasAnyRole('MANAGER', 'HR')")
+    @Override
     public RejectLeaveResponse reject(@PathVariable Long id, @RequestBody RejectLeaveRequest body) {
         return mediator.send(body.withId(id));
     }
