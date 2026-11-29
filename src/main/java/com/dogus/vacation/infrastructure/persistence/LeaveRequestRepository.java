@@ -1,7 +1,16 @@
 package com.dogus.vacation.infrastructure.persistence;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Collection;
+
+import com.dogus.vacation.domain.model.Employee;
 import com.dogus.vacation.domain.model.LeaveRequest;
+import com.dogus.vacation.domain.model.LeaveType;
+import com.dogus.vacation.domain.model.enums.LeaveRequestStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * {@code leave_requests} tablosu için Spring Data repository'si.
@@ -10,4 +19,33 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * özel sorgular onları kullanan use case ile birlikte eklenir.
  */
 public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long> {
+
+    /**
+     * Çalışanın verilen aralıkla en az bir gün kesişen ve durumu verilenlerden biri olan
+     * talebi var mı (FR-17). İki aralık, biri diğeri bitmeden başlıyorsa kesişir.
+     */
+    default boolean existsOverlapping(Employee employee, LocalDate startDate, LocalDate endDate,
+                                      Collection<LeaveRequestStatus> statuses) {
+        return existsByEmployeeAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                employee, statuses, endDate, startDate);
+    }
+
+    /** {@link #existsOverlapping}'in Spring Data sorgusu; doğrudan çağırmayın. */
+    boolean existsByEmployeeAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+            Employee employee, Collection<LeaveRequestStatus> statuses, LocalDate endDate, LocalDate startDate);
+
+    /**
+     * Çalışanın bir izin türünde, başlangıcı verilen aralıkta olan ve durumu verilenlerden biri
+     * olan taleplerinin iş günü toplamı (BR-04 yıllık sınır kontrolü). Talep yoksa 0.
+     */
+    @Query("""
+            select coalesce(sum(lr.workingDays), 0) from LeaveRequest lr
+            where lr.employee = :employee and lr.leaveType = :leaveType
+              and lr.status in :statuses
+              and lr.startDate between :from and :to""")
+    BigDecimal sumWorkingDays(@Param("employee") Employee employee,
+                              @Param("leaveType") LeaveType leaveType,
+                              @Param("statuses") Collection<LeaveRequestStatus> statuses,
+                              @Param("from") LocalDate from,
+                              @Param("to") LocalDate to);
 }

@@ -41,7 +41,7 @@ class UseCaseStructureTest {
      * Handler'ı henüz yazılmamış, üzerinde çalışılan use case'ler. Handler'ı eklenince
      * buradan silinir; liste boşalınca kural istisnasız uygulanır.
      */
-    private static final Set<String> HANDLER_IN_PROGRESS = Set.of("SubmitLeave");
+    private static final Set<String> HANDLER_IN_PROGRESS = Set.of();
 
     @Test
     void findsTheUseCases() {
