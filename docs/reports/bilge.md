@@ -270,4 +270,25 @@ Handler sadece "bu talep senin mi" diye bakar; "bekleyen talep mi" kuralını en
 **Sunumda anlatacağım tek cümle:**
 Onayda durum, geçmiş ve bakiye tek transaction'da değişir; bakiye yetmezse üçü birden geri alınır, talep PENDING kalır.
 **Açık kalanlar:**
-- Eşzamanlı onay testi (NFR-08, senaryo C) sonraki PR'da.
+- Eşzamanlı onay testi (NFR-08, senaryo C) #138'de.
+
+## 29 Kasım 2026 — test(leave-request): eşzamanlı onay testi (#138)
+**İlgili gereksinimler:** NFR-08; rollback senaryosu C
+**Use case(ler):** `ApproveLeave` (kod değişmedi, sadece test)
+**Ne yaptım:**
+- İki İK'nın aynı talebi aynı anda onayladığı durumu iki thread ile test ettim.
+**Validator'a koyduğum kurallar:**
+- Yok (sadece test).
+**Handler'daki kurallar ve transaction:**
+- Kural zaten vardı: `LeaveRequest`'teki `@Version` alanı. İki onay talebi aynı sürümde okursa, önce yazan kazanır; ikincisinin güncellemesi sürüm tutmadığı için `OptimisticLockingFailureException` alır ve transaction'ı tamamen geri alınır. API'de bu 409 `CONCURRENT_UPDATE` (Onur'un `GlobalExceptionHandler`'ı).
+**Neden böyle yaptım (tasarım kararları):**
+- İki thread'i sadece aynı anda başlatmak yetmiyor; biri bitmeden öbürü başlamazsa test "409 durum geçişi" ile geçer ve kilidi hiç denememiş olur. Bu yüzden `ApproverResolver`'ı spy yaptım: gerçek yetki kontrolünden sonra iki onay bir `CyclicBarrier`'da buluşuyor. Böylece ikisi de talebi aynı sürümde okumuş oluyor ve test her çalıştırmada aynı sonucu veriyor.
+- İşlemi yapan kişi her thread için ayrı (`ThreadLocal`); `CurrentUserProvider` sahtesi o thread'in kişisini döndürüyor.
+**Testler:**
+- `ConcurrentApprovalIntegrationTest` — 1 test: bir onay başarılı, diğeri `OptimisticLockingFailureException`; talep APPROVED, bakiye bir kez düşmüş (3 gün), 1 geçmiş satırı, 1 bakiye hareketi
+**Karşılaştığım sorun ve çözümü:**
+- İlk düşündüğüm hâlinde iki thread'in sırası şansa bağlıydı; engel (barrier) ile sabitledim.
+**Sunumda anlatacağım tek cümle:**
+Aynı talebe iki onay aynı anda gelirse `@Version` ikincisini durdurur; bakiye iki kez düşmez.
+**Açık kalanlar:**
+- Yok
