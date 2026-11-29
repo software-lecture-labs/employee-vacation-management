@@ -244,7 +244,7 @@ Handler sadece "bu talep senin mi" diye bakar; "bekleyen talep mi" kuralını en
 **Açık kalanlar:**
 - FR-30 satırının işaretlenmesi ve gece görevi (FR-31, BR-18'in ikinci yarısı) Onur'da.
 
-## 29 Kasım 2026 — feat(leave-request): izin onayı (T1) ve gerekçeli red (#132)
+## 29 Kasım 2026 — feat(leave-request): izin onayı (T1) ve gerekçeli red (#133)
 **İlgili gereksinimler:** FR-21, FR-22, FR-24, BR-05, BR-07, BR-09, BR-16, T1
 **Use case(ler):** `ApproveLeave` — `POST /api/leave-requests/{id}/approve`; `RejectLeave` — `POST /api/leave-requests/{id}/reject`
 **Ne yaptım:**
