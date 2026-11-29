@@ -7,12 +7,15 @@ import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetail
 import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetailResponse;
 import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesRequest;
 import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesResponse;
+import com.dogus.vacation.application.usecase.leaverequest.pending.GetPendingApprovalsRequest;
+import com.dogus.vacation.application.usecase.leaverequest.pending.GetPendingApprovalsResponse;
 import com.dogus.vacation.application.usecase.leaverequest.withdraw.WithdrawLeaveRequest;
 import com.dogus.vacation.application.usecase.leaverequest.withdraw.WithdrawLeaveResponse;
 import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveRequest;
 import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveResponse;
 import com.dogus.vacation.domain.model.enums.LeaveRequestStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -56,6 +59,18 @@ public class LeaveRequestController {
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
         return mediator.send(new GetMyLeavesRequest(status, page, size));
+    }
+
+    /**
+     * Giriş yapan yönetici veya İK'nın karar vermesi gereken talepler ve iptal talepleri,
+     * sayfalı. Çalışan rolü 403 alır.
+     */
+    @GetMapping("/pending")
+    @PreAuthorize("hasAnyRole('MANAGER', 'HR')")
+    public GetPendingApprovalsResponse pending(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        return mediator.send(new GetPendingApprovalsRequest(page, size));
     }
 
     /** Bir talebin ayrıntısı ve durum geçmişi. */
