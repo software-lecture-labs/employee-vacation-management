@@ -135,3 +135,35 @@ Reddedilmiş bir talebi onaylamaya çalışan her kod entity'nin kendisinden 409
 **Açık kalanlar:**
 - #93 birleşince branch `dev`'e rebase edilip draft'tan çıkarılacak.
 - Durum geçmişini (`leave_request_history`) yazmak Zehra'nın `LeaveHistoryService`'inde; Handler'lar geçişten sonra onu çağıracak.
+
+## 29 Kasım 2026 — feat(leave-request): izin talebi açma (#95, #128)
+**İlgili gereksinimler:** FR-14, FR-16, FR-17, BR-04, BR-05 (talepteki kontrol), BR-06, BR-10
+**Use case(ler):** `SubmitLeave` — `POST /api/leave-requests`
+**Ne yaptım:**
+- #95: talep cevaplarının ortak view'ları (`LeaveRequestView`, `LeaveRequestDetailView`, `EmployeeRef`, `LeaveTypeRef`) ve `LeaveRequestMapper`; `SubmitLeaveRequest` ve tarih kurallarını kontrol eden `SubmitLeaveValidator`. Handler o gün yazılamadı, çünkü giriş yapan kullanıcı (`CurrentUserProvider`) ve geçmiş servisi henüz yoktu.
+- #128: `SubmitLeaveHandler` ve `LeaveRequestController`. Talep sahibi gövdeden değil token'dan alınıyor; talep `PENDING` açılıyor ve geçmişin ilk satırı aynı transaction'da yazılıyor. Cevap 201, yeni talebin adresi `Location` başlığında.
+- `LeaveRequestRepository`'ye iki sorgu: tarih çakışması ve bir türün yıllık iş günü toplamı.
+**Validator'a koyduğum kurallar:**
+- Bitiş başlangıçtan önce olamaz; başlangıç ve bitiş aynı takvim yılında olmalı (plan K-2); başlangıç bugünden önce olamaz. "Bugün" `Clock`'tan geliyor (BR-06).
+- İstek alanlarında: izin türü, başlangıç ve bitiş zorunlu; açıklama en fazla 500 karakter.
+**Handler'daki kurallar ve transaction:**
+- `@Transactional`; bakiye ve geçmiş servisleri kendi transaction'ını açmıyor, bu transaction'a katılıyor.
+- Sırayla: pasif çalışan 422 (BR-10); olmayan tür 404, pasif tür 422; iş günü 0 ya da 30'dan fazla 400 (BR-01, BR-06); aynı tarihlerle kesişen geçerli talep 409 (FR-17); mazeret izninin yıllık sınırı 422 (BR-04); bakiye yetmezse 422 (FR-16, BR-05).
+- Bakiye burada düşülmüyor, sadece kontrol ediliyor; düşüm onayda (T1) ve kontrol orada bir kez daha yapılacak.
+**Neden böyle yaptım (tasarım kararları):**
+- Çakışma ve mazeret sınırı "geçerli" sayılan talepleri sayıyor: bekleyen, onaylı, iptal talebinde ve iptal talebi sonuçsuz kalmış olanlar. Geri çekilmiş, reddedilmiş ve iptal edilmiş talepler o tarihleri boşaltıyor.
+- Mazeret sınırı bekleyen talepleri de sayıyor; böylece 3+3 günlük iki bekleyen mazeret talebiyle 5 gün sınırı aşılamıyor. Bakiye kontrolü ise sadece kalan güne bakıyor, ikinci kontrol onayda.
+- Bir yeni hata kodu eklendi: `LEAVE_TYPE_INACTIVE` (422); pasif türle talep açılmasının nedeni kullanıcıya açıkça söyleniyor.
+**Testler:**
+- `SubmitLeaveValidatorTest` — 6 birim testi (geçerli aralık, bugün başlayan talep, ters aralık, yıl aşımı, geçmiş tarih, birden fazla hata)
+- `LeaveRequestMapperTest` — özet ve ayrıntı view'ları
+- `SubmitLeaveIntegrationTest` — gerçek giriş, JWT ve PostgreSQL ile 12 test: 201 ve geçmişin ilk satırı, `Location` başlığı, sadece hafta sonu 400, 30 iş gününü aşan aralık 400, geçmiş tarih 400, çakışma 409, geri çekilmiş talep aynı tarihleri engellemiyor, bakiye 422, mazeret sınırı 422, hastalık izni bakiye istemiyor, pasif tür 422, olmayan tür 404, token yok 401
+**Karşılaştığım sorun ve çözümü:**
+- Handler 20 Kasım'da `CurrentUserProvider` ve `LeaveHistoryService`'i beklediği için ikiye bölündü; view'lar ve Validator #95'le önce birleşti, Handler bu iki parça gelince #128'de yazıldı.
+- Testleri çalıştırırken 272 test "ApplicationContext" hatasıyla düştü; sebep Docker'ın kapalı olmasıydı (Testcontainers PostgreSQL'i açamadı). Docker açılınca hepsi geçti.
+- Ekip test tabanına `leaveType(code)` yardımcı metodunu eklemişti; testimdeki aynı adlı kopya derleme hatası verdi, kopyayı silip ortak metodu kullandım.
+**Sunumda anlatacağım tek cümle:**
+Talep açılırken veritabanına giden her kural (çakışma, mazeret sınırı, bakiye) Handler'da, tarihe bakan kurallar Validator'da; talep ve geçmişin ilk satırı tek transaction'da yazılır.
+**Açık kalanlar:**
+- BR-05'in onaydaki ikinci kontrolü `ApproveLeave` PR'ında.
+- `REQUIREMENTS.md`'de daha önce birleşen #93 (NFR-05) ve #94 (BR-07) satırları da bu PR'da işaretlendi.
