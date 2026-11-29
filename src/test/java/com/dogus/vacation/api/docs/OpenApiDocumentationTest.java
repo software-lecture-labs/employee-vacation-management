@@ -22,7 +22,9 @@ import com.dogus.vacation.application.common.view.EmployeeView;
 import com.dogus.vacation.application.common.view.HistoryEntryView;
 import com.dogus.vacation.application.common.view.LeaveRequestDetailView;
 import com.dogus.vacation.application.common.view.LeaveTypeRef;
+import com.dogus.vacation.application.common.view.LeaveRequestView;
 import com.dogus.vacation.application.common.view.LeaveTypeView;
+import com.dogus.vacation.application.common.view.PendingApprovalView;
 import com.dogus.vacation.application.usecase.balance.accrual.RunAnnualAccrualResponse;
 import com.dogus.vacation.application.usecase.balance.carryover.RunCarryOverResponse;
 import com.dogus.vacation.application.usecase.balance.employee.GetEmployeeBalancesResponse;
@@ -50,6 +52,15 @@ import com.dogus.vacation.application.usecase.employee.update.UpdateEmployeeResp
 import com.dogus.vacation.application.usecase.history.search.SearchLeaveHistoryResponse;
 import com.dogus.vacation.application.usecase.leavetype.create.CreateLeaveTypeRequest;
 import com.dogus.vacation.application.usecase.leavetype.create.CreateLeaveTypeResponse;
+import com.dogus.vacation.application.usecase.leaverequest.approve.ApproveLeaveResponse;
+import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetailResponse;
+import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesResponse;
+import com.dogus.vacation.application.usecase.leaverequest.pending.GetPendingApprovalsResponse;
+import com.dogus.vacation.application.usecase.leaverequest.reject.RejectLeaveRequest;
+import com.dogus.vacation.application.usecase.leaverequest.reject.RejectLeaveResponse;
+import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveRequest;
+import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveResponse;
+import com.dogus.vacation.application.usecase.leaverequest.withdraw.WithdrawLeaveResponse;
 import com.dogus.vacation.application.usecase.leavetype.list.ListLeaveTypesResponse;
 import com.dogus.vacation.application.usecase.leavetype.update.UpdateLeaveTypeRequest;
 import com.dogus.vacation.application.usecase.leavetype.update.UpdateLeaveTypeResponse;
@@ -106,7 +117,14 @@ class OpenApiDocumentationTest extends AbstractIntegrationTest {
                 new Endpoint(CANCEL + "/cancel-request/approve", "post", "200", ApproveLeaveCancellationResponse.class),
                 new Endpoint(CANCEL + "/cancel-request/reject", "post", "200", RejectLeaveCancellationResponse.class),
                 new Endpoint(CANCEL + "/cancel-request/withdraw", "post", "200",
-                        WithdrawLeaveCancellationResponse.class));
+                        WithdrawLeaveCancellationResponse.class),
+                new Endpoint("/api/leave-requests", "post", "201", SubmitLeaveResponse.class),
+                new Endpoint("/api/leave-requests/mine", "get", "200", GetMyLeavesResponse.class),
+                new Endpoint("/api/leave-requests/pending", "get", "200", GetPendingApprovalsResponse.class),
+                new Endpoint(CANCEL, "get", "200", GetLeaveDetailResponse.class),
+                new Endpoint(CANCEL + "/withdraw", "post", "200", WithdrawLeaveResponse.class),
+                new Endpoint(CANCEL + "/approve", "post", "200", ApproveLeaveResponse.class),
+                new Endpoint(CANCEL + "/reject", "post", "200", RejectLeaveResponse.class));
     }
 
     @Autowired
@@ -202,6 +220,23 @@ class OpenApiDocumentationTest extends AbstractIntegrationTest {
         assertThat(cancelled.keySet()).containsExactlyInAnyOrderElementsOf(fieldsOf(LeaveRequestDetailView.class));
         assertThat(keysOf(cancelled.get("employee"))).containsExactlyInAnyOrderElementsOf(fieldsOf(EmployeeRef.class));
         assertThat(keysOf(cancelled.get("leaveType"))).containsExactlyInAnyOrderElementsOf(fieldsOf(LeaveTypeRef.class));
+
+        Map<String, Object> submitted = asMap(firstExample("/api/leave-requests", "post", "201").get("leave"));
+        assertThat(submitted.keySet()).containsExactlyInAnyOrderElementsOf(fieldsOf(LeaveRequestDetailView.class));
+
+        Map<String, Object> mine = asMap(firstExample("/api/leave-requests/mine", "get", "200").get("leaves"));
+        assertThat(mine.keySet()).containsExactlyInAnyOrderElementsOf(fieldsOf(PageResponse.class));
+        assertThat(keysOf(first(mine.get("content")))).containsExactlyInAnyOrderElementsOf(fieldsOf(LeaveRequestView.class));
+
+        Map<String, Object> pending = asMap(firstExample("/api/leave-requests/pending", "get", "200").get("items"));
+        assertThat(pending.keySet()).containsExactlyInAnyOrderElementsOf(fieldsOf(PageResponse.class));
+        Map<String, Object> pendingItem = first(pending.get("content"));
+        assertThat(pendingItem.keySet()).containsExactlyInAnyOrderElementsOf(fieldsOf(PendingApprovalView.class));
+        assertThat(keysOf(pendingItem.get("leave"))).containsExactlyInAnyOrderElementsOf(fieldsOf(LeaveRequestView.class));
+
+        Map<String, Object> detail = firstExample(CANCEL, "get", "200");
+        assertThat(keysOf(detail.get("leave"))).containsExactlyInAnyOrderElementsOf(fieldsOf(LeaveRequestDetailView.class));
+        assertThat(keysOf(first(detail.get("history")))).containsExactlyInAnyOrderElementsOf(fieldsOf(HistoryEntryView.class));
     }
 
     @Test
@@ -227,6 +262,10 @@ class OpenApiDocumentationTest extends AbstractIntegrationTest {
                 .containsExactlyInAnyOrderElementsOf(withoutPathId(RequestLeaveCancellationRequest.class, "leaveRequestId"));
         assertThat(requestBodyExample(CANCEL + "/cancel-request/reject", "post").keySet())
                 .containsExactlyInAnyOrderElementsOf(withoutPathId(RejectLeaveCancellationRequest.class, "leaveRequestId"));
+        assertThat(requestBodyExample("/api/leave-requests", "post").keySet())
+                .containsExactlyInAnyOrderElementsOf(fieldsOf(SubmitLeaveRequest.class));
+        assertThat(requestBodyExample(CANCEL + "/reject", "post").keySet())
+                .containsExactlyInAnyOrderElementsOf(withoutPathId(RejectLeaveRequest.class, "id"));
     }
 
     @Test
