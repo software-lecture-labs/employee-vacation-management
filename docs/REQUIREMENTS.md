@@ -6,7 +6,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 - ⬜ henüz karşılanmadı · ✅ karşılandı (kod `dev`'e birleşti, testi var, Swagger'da çalışıyor)
 - Bir satır yalnızca onu karşılayan PR birleştiğinde, o PR'ın son commit'inde ✅ yapılır ve PR numarası yazılır.
 
-**Özet:** Zorunlu FR 28 / 34 · Bonus FR 0 / 4 · İş kuralı 14 / 18 · Kalite gereksinimi 2 / 11
+**Özet:** Zorunlu FR 28 / 34 · Bonus FR 1 / 4 · İş kuralı 14 / 18 · Kalite gereksinimi 2 / 11
 
 ---
 
@@ -80,7 +80,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 
 | Durum | Kod | Gereksinim | Endpoint / bileşen | Use case | Sorumlu | PR |
 |---|---|---|---|---|---|---|
-| ⬜ | FR-05 | Kendi şifresini değiştirme | `PUT /api/me/password` | `ChangeMyPassword` | Onur | |
+| ✅ | FR-05 | Kendi şifresini değiştirme | `PUT /api/me/password` | `ChangeMyPassword` | Onur | #135 |
 | ⬜ | FR-36 | Ekip izin takvimi | `GET /api/reports/team-calendar` | `GetTeamCalendar` | Bilge | |
 | ⬜ | FR-37 | Departman izin raporu | `GET /api/reports/department-usage` | `GetDepartmentUsageReport` | Bilge | |
 | ⬜ | FR-38 | Resmi tatiller | `GET`, `POST /api/public-holidays` | `ListPublicHolidays`, `CreatePublicHoliday` | Sude | |
