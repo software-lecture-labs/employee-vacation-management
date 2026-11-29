@@ -40,6 +40,7 @@ public enum ErrorCode {
     MINIMUM_ACTIVE_HR_REQUIRED(ErrorCategory.BUSINESS_RULE, "Şirkette en az 2 aktif İK çalışanı bulunmalı."),
     MANAGER_CYCLE(ErrorCategory.BUSINESS_RULE, "Yönetici zinciri döngü oluşturamaz; çalışan kendi ekibindeki birine bağlanamaz."),
     INACTIVE_EMPLOYEE(ErrorCategory.BUSINESS_RULE, "Pasif bir çalışan bu işlemi yapamaz."),
+    WRONG_CURRENT_PASSWORD(ErrorCategory.BUSINESS_RULE, "Mevcut şifre hatalı."),
     LEAVE_TYPE_INACTIVE(ErrorCategory.BUSINESS_RULE, "Bu izin türü artık kullanılmıyor; başka bir tür seçin.");
 
     private final ErrorCategory category;
