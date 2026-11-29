@@ -3,12 +3,16 @@ package com.dogus.vacation.api;
 import java.net.URI;
 
 import com.dogus.vacation.application.mediator.Mediator;
+import com.dogus.vacation.application.usecase.leaverequest.approve.ApproveLeaveRequest;
+import com.dogus.vacation.application.usecase.leaverequest.approve.ApproveLeaveResponse;
 import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetailRequest;
 import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetailResponse;
 import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesRequest;
 import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesResponse;
 import com.dogus.vacation.application.usecase.leaverequest.pending.GetPendingApprovalsRequest;
 import com.dogus.vacation.application.usecase.leaverequest.pending.GetPendingApprovalsResponse;
+import com.dogus.vacation.application.usecase.leaverequest.reject.RejectLeaveRequest;
+import com.dogus.vacation.application.usecase.leaverequest.reject.RejectLeaveResponse;
 import com.dogus.vacation.application.usecase.leaverequest.withdraw.WithdrawLeaveRequest;
 import com.dogus.vacation.application.usecase.leaverequest.withdraw.WithdrawLeaveResponse;
 import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveRequest;
@@ -83,5 +87,22 @@ public class LeaveRequestController {
     @PostMapping("/{id}/withdraw")
     public WithdrawLeaveResponse withdraw(@PathVariable Long id) {
         return mediator.send(new WithdrawLeaveRequest(id));
+    }
+
+    /**
+     * Bekleyen talebi onaylar; günler aynı transaction'da bakiyeden düşülür (T1). Sadece
+     * talebin onaylayıcısı yapabilir; kendi talebi 403.
+     */
+    @PostMapping("/{id}/approve")
+    @PreAuthorize("hasAnyRole('MANAGER', 'HR')")
+    public ApproveLeaveResponse approve(@PathVariable Long id) {
+        return mediator.send(new ApproveLeaveRequest(id));
+    }
+
+    /** Bekleyen talebi gerekçeyle reddeder; gerekçe zorunlu (BR-09). */
+    @PostMapping("/{id}/reject")
+    @PreAuthorize("hasAnyRole('MANAGER', 'HR')")
+    public RejectLeaveResponse reject(@PathVariable Long id, @RequestBody RejectLeaveRequest body) {
+        return mediator.send(body.withId(id));
     }
 }
