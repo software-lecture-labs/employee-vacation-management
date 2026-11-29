@@ -6,7 +6,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 - ⬜ henüz karşılanmadı · ✅ karşılandı (kod `dev`'e birleşti, testi var, Swagger'da çalışıyor)
 - Bir satır yalnızca onu karşılayan PR birleştiğinde, o PR'ın son commit'inde ✅ yapılır ve PR numarası yazılır.
 
-**Özet:** Zorunlu FR 27 / 34 · Bonus FR 0 / 4 · İş kuralı 14 / 18 · Kalite gereksinimi 1 / 11
+**Özet:** Zorunlu FR 28 / 34 · Bonus FR 0 / 4 · İş kuralı 14 / 18 · Kalite gereksinimi 2 / 11
 
 ---
 
@@ -123,7 +123,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | NFR-05 | Tüm hatalar tek biçimde JSON döner; stack trace gösterilmez | `GlobalExceptionHandler` | Bilge | #93 |
 | ⬜ | NFR-06 | Gelen veriler doğrulanır | Bean Validation + `XxxValidator` sınıfları ve testleri | Herkes | |
 | ⬜ | NFR-07 | Liste dönen adresler sayfalı (varsayılan 20 kayıt) | `PageResponse<T>`, Swagger | Herkes | |
-| ⬜ | NFR-08 | Aynı talep aynı anda iki kez onaylanamaz (iyimser kilit) | `@Version`, eşzamanlı onay entegrasyon testi | Bilge | |
+| ✅ | NFR-08 | Aynı talep aynı anda iki kez onaylanamaz (iyimser kilit) | `@Version`, eşzamanlı onay entegrasyon testi | Bilge | #138 |
 | ⬜ | NFR-09 | Proje yeni bir bilgisayarda README adımlarıyla 15 dakikada açılır | Temiz kurulum provası | Sude | |
 | ⬜ | NFR-10 | Önemli işlemler SLF4J ile loglanır; `System.out.println` yok | Sonar'da uyarı yok | Herkes | |
 | ⬜ | NFR-11 | Kod isimleri İngilizce; README, hata mesajları ve sunum Türkçe | Kod incelemesi | Herkes | |

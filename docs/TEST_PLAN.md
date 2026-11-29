@@ -171,7 +171,7 @@ README, "Demo Kullanıcıları".
 | NFR-05 Tek biçimde JSON hata, stack trace yok | `GlobalExceptionHandlerTest.unexpectedErrorHidesDetails`, `malformedJsonBecomes400InSameFormat`, `wrongHttpMethodBecomes405InSameFormat` | ✅ |
 | NFR-06 Gelen veri doğrulanır | `SpringMediatorTest.annotationErrorsStopRequestBeforeHandler`, `customValidatorErrorsStopRequestBeforeHandler`; her `XxxValidatorTest` | ✅ |
 | NFR-07 Listeler sayfalı (varsayılan 20) | `ListDepartmentsRequestTest.usesTheFirstPageOfTwentyWhenPagingIsNotGiven`, `EmployeeQueriesIntegrationTest.returnsTheRequestedPage`, `SearchLeaveHistoryValidatorTest.usesTheFirstPageOfTwentyWhenPagingIsNotGiven` | ✅ |
-| NFR-08 Aynı talep aynı anda iki kez onaylanamaz | `GlobalExceptionHandlerTest.optimisticLockConflictBecomes409` | 🟡 İki thread'li eşzamanlı onay testi (senaryo C, Bilge) |
+| NFR-08 Aynı talep aynı anda iki kez onaylanamaz | `GlobalExceptionHandlerTest.optimisticLockConflictBecomes409`, `ConcurrentApprovalIntegrationTest.scenarioC_twoHrApproveTheSameRequestAtOnceAndOnlyOneWins` | ✅ |
 | NFR-09 README ile 15 dakikada kurulum | Temiz bilgisayarda kurulum provası | ⬜ 29–30 Kasım (Sude) |
 | NFR-10 SLF4J, `System.out` yok | SonarQube kuralı | 🟡 Son tarama |
 
@@ -198,7 +198,7 @@ satırlar sayılarak işlemin tamamen geri alındığı doğrulanır.
 |---|---|---|---|---|
 | A. Onayda bakiye yetmiyor | Bakiye 5 gün; 3'er günlük iki talep açılır (ikisi de açılışta geçer). Biri onaylanınca kalan 2 olur; ikincisi onaylanınca bakiye adımı hata verir | 422; ikinci talep PENDING, eklenen geçmiş satırı geri alınmış, bakiye 2 | `LeaveDecisionIntegrationTest.scenarioA_whenTheBalanceNoLongerCoversTheRequestTheApprovalIsRolledBack`; canlı demo 5 | ✅ |
 | B. Geçmiş yazılamıyor | `@MockitoSpyBean LeaveRequestHistoryRepository.saveAndFlush` hata fırlatır | Durum, bakiye ve hareket tablosu baştaki gibi | `LeaveDecisionIntegrationTest.scenarioB_whenTheHistoryCannotBeWrittenNothingChanges` | ✅ |
-| C. Eşzamanlı onay | İki İK aynı talebi aynı anda onaylar (iki thread) | İlki başarılı, ikincisi 409; bakiye bir kez düşer | Eşzamanlı onay testi (Bilge, NFR-08) | ⬜ |
+| C. Eşzamanlı onay | İki İK aynı talebi aynı anda onaylar (iki thread) | İlki başarılı, ikincisi 409; bakiye bir kez düşer | `ConcurrentApprovalIntegrationTest.scenarioC_twoHrApproveTheSameRequestAtOnceAndOnlyOneWins` | ✅ |
 | D. Veritabanı son savunma hattı | Handler kontrolü atlatılmış gibi `used_days > entitled_days` yazılmaya çalışılır | CHECK ihlali, transaction tamamen geri alınır | Kalıcılık testi (Zehra) | ⬜ |
 
 > **`@MockitoSpyBean` ve `MANDATORY` servisler:** `LeaveBalanceService` ve `LeaveHistoryService`
