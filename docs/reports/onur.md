@@ -153,3 +153,36 @@ Giriş yapan kullanıcı token'la tanınıyor, rolü token'dan okunuyor; Handler
 - BR-10'un "pasif çalışan talep açamaz" kısmı Bilge'nin `SubmitLeaveHandler`'ında (`currentEmployee().isActive()`).
 - Diğer modüllerin uç noktalarının 403 testleri o uç noktalar birleştikçe bu teste eklenecek.
 - Şifre değiştirme (FR-05, bonus) 27 Kasım'da.
+
+## 29 Kasım 2026 — feat(leave-cancellation): gece görevi, süresi dolan iptal talepleri (#132)
+**İlgili gereksinimler:** FR-31 · BR-18 (sonuçsuz kısmı; acil bayrağı Bilge'nin #131'inde) · BR-16 · T5
+**Use case(ler):** `ExpireCancellationRequestsRequest`, `ExpireCancellationRequestsResponse`, `ExpireCancellationRequestsHandler`, `ExpireCancellationRequestsValidator`
+**Ne yaptım:**
+- `CancellationExpiryJob`: her gece 00:05'te (Europe/Istanbul) `mediator.send(new ExpireCancellationRequestsRequest())` çağırıyor; iş kuralı içermiyor.
+- `ExpireCancellationRequestsHandler`: başlangıcı bugün veya daha önce olan iptal taleplerini buluyor, her birini `CancellationRequestExpirer` ile ayrı transaction'da `CANCEL_REQUEST_EXPIRED` yapıyor.
+- Geçmişe `historyService.record(talep, CANCEL_REQUESTED, null, null)` yazılıyor; `actor = null` sistem işlemi demek (Zehra'nın #98 kuralı).
+- `SchedulingConfig` ve `app.scheduling.enabled`: zamanlayıcı testlerde kapalı, testler görevi mediator'la çağırıyor.
+**Validator'a koyduğum kurallar:**
+- Yok; isteğin alanı yok ("bugün" `Clock`'tan, işlemi yapan sistem). Validator dört dosya kuralı için var.
+**Handler'daki kurallar ve transaction:**
+- T5 bilerek tek transaction değil: `CancellationRequestExpirer.expire` `@Transactional(propagation = REQUIRES_NEW)` ve ayrı bir bean; Handler onu proxy üzerinden çağırdığı için her talep gerçekten kendi transaction'ında.
+- Bir talep hata verirse sadece onun transaction'ı geri alınıyor (durum değişikliği de, geçmiş satırı da); hata loglanıyor, sıradaki talebe geçiliyor; talep iptal talebinde kalıyor ve ertesi gece yeniden deneniyor.
+- Bu arada biri karar verdiyse talep atlanıyor; görev iki kez çalışsa da aynı talep iki kez işlenmiyor.
+**Neden böyle yaptım (tasarım kararları):**
+- Gece görevinde tek transaction olsaydı, bozuk bir kayıt bütün gecenin işini geri alırdı (plan 8.3, T5).
+- `REQUIRES_NEW` aynı sınıftan `this.expire(...)` ile çağrılsaydı proxy devreye girmez, yeni transaction açılmazdı; bu yüzden ayrı bean.
+- Görev de bir giriş kapısı gibi sadece mediator'u çağırıyor; Controller'lardaki kural aynen geçerli.
+**Testler:**
+- `ExpireCancellationRequestsHandlerTest.failureInOneRequestDoesNotStopTheOthers` — 4 talepten biri hata verince diğerleri işleniyor
+- `CancellationExpiryJobTest` — mediator çağrısı, cron `0 5 0 * * *` ve saat dilimi
+- `ExpireCancellationRequestsIntegrationTest.expiresRequestsWhoseStartDayHasCome` — bugün ve dün başlayan sonuçsuz, yarın başlayan ve onaylı izin değişmiyor
+- `...historyIsWrittenAsSystemActionInTheSameTransaction` — geçmiş satırı `actor_id is null`
+- `...runningTwiceDoesNothingTheSecondTime`
+- `...failureInOneRequestRollsBackOnlyThatRequest` — T5 rollback: ortadaki talebin geçmişi yazılamayınca yalnızca o geri alınıyor
+- `...eachRequestCommitsInItsOwnTransaction` — dıştaki transaction geri alınsa da sonuç kalıcı (`REQUIRES_NEW`)
+**Karşılaştığım sorun ve çözümü:**
+- Geçmiş servisi `MANDATORY` olduğu için testten doğrudan bozulamıyor; Sude'nin T2 testindeki gibi repository'si `@MockitoSpyBean` ile bozuldu.
+**Sunumda anlatacağım tek cümle:**
+Gece görevi her talebi kendi transaction'ında işliyor; bir talep bozuksa sadece o geri alınıyor, diğerleri sonuçsuz oluyor ve bozuk talep ertesi gece yeniden deneniyor.
+**Açık kalanlar:**
+- BR-18 ve FR-30, Bilge'nin #131'i (acil bayrağı) birleşince işaretlenecek.
