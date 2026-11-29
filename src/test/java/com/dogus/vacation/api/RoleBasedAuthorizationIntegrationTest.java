@@ -59,6 +59,7 @@ class RoleBasedAuthorizationIntegrationTest extends AbstractIntegrationTest {
     /** Plan 7.2'deki endpoint tablosu: adres ve o adresi kullanabilen roller. */
     private static final List<Endpoint> ENDPOINTS = List.of(
             new Endpoint(HttpMethod.GET, "/api/me", EVERYONE),
+            new Endpoint(HttpMethod.PUT, "/api/me/password", EVERYONE),
 
             new Endpoint(HttpMethod.GET, "/api/departments", EVERYONE),
             new Endpoint(HttpMethod.POST, "/api/departments", HR),
