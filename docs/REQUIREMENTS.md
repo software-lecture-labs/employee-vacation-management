@@ -18,7 +18,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 |---|---|---|---|---|---|---|
 | ✅ | FR-01 | E-posta ve şifreyle giriş | `POST /api/auth/login` | `Login` | Onur | #104 |
 | ✅ | FR-02 | Şifreler BCrypt ile saklanır | `PasswordEncoder` (BCrypt) | `Login` | Onur | #104 |
-| ✅ | FR-03 | Rol bazlı koruma, 401 / 403 | `SecurityConfig`, `@PreAuthorize`, `RoleBasedAuthorizationIntegrationTest` | Tüm endpoint'ler | Onur | #104, #134, #138 |
+| ✅ | FR-03 | Rol bazlı koruma, 401 / 403 | `SecurityConfig`, `@PreAuthorize`, `RoleBasedAuthorizationIntegrationTest` | Tüm endpoint'ler | Onur | #104, #134, #139 |
 | ✅ | FR-04 | JWT üretimi ve doğrulama | `SecurityConfig` (OAuth2 Resource Server, HS256) | `Login` | Onur | #104 |
 | ✅ | FR-11 | Kendi profilini görme | `GET /api/me` | `GetMyProfile` | Onur | #104 |
 
@@ -80,7 +80,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 
 | Durum | Kod | Gereksinim | Endpoint / bileşen | Use case | Sorumlu | PR |
 |---|---|---|---|---|---|---|
-| ✅ | FR-05 | Kendi şifresini değiştirme | `PUT /api/me/password` | `ChangeMyPassword` | Onur | #136, #138 |
+| ✅ | FR-05 | Kendi şifresini değiştirme | `PUT /api/me/password` | `ChangeMyPassword` | Onur | #136, #139 |
 | ⬜ | FR-36 | Ekip izin takvimi | `GET /api/reports/team-calendar` | `GetTeamCalendar` | Bilge | |
 | ⬜ | FR-37 | Departman izin raporu | `GET /api/reports/department-usage` | `GetDepartmentUsageReport` | Bilge | |
 | ⬜ | FR-38 | Resmi tatiller | `GET`, `POST /api/public-holidays` | `ListPublicHolidays`, `CreatePublicHoliday` | Sude | |
