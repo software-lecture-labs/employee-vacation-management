@@ -1,5 +1,8 @@
 package com.dogus.vacation.infrastructure.persistence;
 
+import java.util.List;
+
+import com.dogus.vacation.domain.model.LeaveRequest;
 import com.dogus.vacation.domain.model.LeaveRequestHistory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,4 +36,8 @@ public interface LeaveRequestHistoryRepository
             "leaveRequest.leaveType",
             "actor"})
     Page<LeaveRequestHistory> findAll(Specification<LeaveRequestHistory> spec, Pageable pageable);
+
+    /** Bir talebin bütün geçmişi, eskiden yeniye (talep detayı, FR-19). İşlemi yapan aynı sorguda gelir. */
+    @EntityGraph(attributePaths = {"actor"})
+    List<LeaveRequestHistory> findByLeaveRequestOrderByOccurredAtAscIdAsc(LeaveRequest leaveRequest);
 }

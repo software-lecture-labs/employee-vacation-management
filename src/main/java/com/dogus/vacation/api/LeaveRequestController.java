@@ -3,12 +3,20 @@ package com.dogus.vacation.api;
 import java.net.URI;
 
 import com.dogus.vacation.application.mediator.Mediator;
+import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetailRequest;
+import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetailResponse;
+import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesRequest;
+import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesResponse;
 import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveRequest;
 import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveResponse;
+import com.dogus.vacation.domain.model.enums.LeaveRequestStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -17,8 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>Controller iş kuralı içermez: isteği Request record'una çevirir, {@link Mediator}'a
  * verir ve HTTP kodunu seçer. Doğrulama mediator'da, kurallar Handler'dadır.
  *
- * <p><b>Yetki:</b> Talep açmak giriş yapmış her role açıktır (çalışan, yönetici, İK);
- * talep sahibi token'dan alınır, gövdede gönderilmez.
+ * <p><b>Yetki:</b> Talep açmak ve kendi taleplerini görmek giriş yapmış her role açıktır;
+ * talep sahibi token'dan alınır, gövdede gönderilmez. Bir talebin detayını kimin görebileceği
+ * Handler'da kontrol edilir (sahibi, yöneticisi, onaylayıcısı, İK).
  */
 @RestController
 @RequestMapping("/api/leave-requests")
@@ -36,5 +45,20 @@ public class LeaveRequestController {
         SubmitLeaveResponse response = mediator.send(request);
         URI location = URI.create("/api/leave-requests/" + response.leave().id());
         return ResponseEntity.created(location).body(response);
+    }
+
+    /** Giriş yapan çalışanın kendi talepleri, sayfalı; isteğe bağlı durum filtresi. */
+    @GetMapping("/mine")
+    public GetMyLeavesResponse mine(
+            @RequestParam(required = false) LeaveRequestStatus status,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        return mediator.send(new GetMyLeavesRequest(status, page, size));
+    }
+
+    /** Bir talebin ayrıntısı ve durum geçmişi. */
+    @GetMapping("/{id}")
+    public GetLeaveDetailResponse detail(@PathVariable Long id) {
+        return mediator.send(new GetLeaveDetailRequest(id));
     }
 }
