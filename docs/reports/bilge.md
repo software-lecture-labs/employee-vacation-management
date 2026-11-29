@@ -167,3 +167,29 @@ Talep açılırken veritabanına giden her kural (çakışma, mazeret sınırı,
 **Açık kalanlar:**
 - BR-05'in onaydaki ikinci kontrolü `ApproveLeave` PR'ında.
 - `REQUIREMENTS.md`'de daha önce birleşen #93 (NFR-05) ve #94 (BR-07) satırları da bu PR'da işaretlendi.
+
+## 29 Kasım 2026 — feat(leave-request): kendi taleplerim ve talep detayı (#129)
+**İlgili gereksinimler:** FR-19, NFR-07
+**Use case(ler):** `GetMyLeaves` — `GET /api/leave-requests/mine` · `GetLeaveDetail` — `GET /api/leave-requests/{id}`
+**Ne yaptım:**
+- `GetMyLeaves`: giriş yapan çalışanın talepleri, sayfalı (varsayılan 20, en fazla 100), isteğe bağlı durum filtresi, başlangıç tarihi yeniden eskiye.
+- `GetLeaveDetail`: talebin bütün ayrıntıları (onaylayan, red gerekçesi, iptal bilgileri) ve durum geçmişi, eskiden yeniye.
+- `LeaveRequestRepository`'ye iki sayfalı sorgu, `LeaveRequestHistoryRepository`'ye talebin geçmişini getiren sorgu.
+**Validator'a koyduğum kurallar:**
+- Alanlar arası kural yok; sayfa numarası negatif olamaz, sayfa büyüklüğü 1–100 (istek anotasyonları). Talep id'si zorunlu ve pozitif.
+**Handler'daki kurallar ve transaction:**
+- İkisi de `@Transactional(readOnly = true)`.
+- Liste: çalışan id'si istekte değil, token'da; bu yüzden kimse başkasının listesini isteyemiyor.
+- Detay: olmayan talep 404; talebi görebilenler sahibi, sahibinin yöneticisi, talebe karar verebilecek kişi (`ApproverResolver`) ve İK. Diğerleri 403 alıyor.
+**Neden böyle yaptım (tasarım kararları):**
+- Liste sorgularında çalışan ve izin türü `@EntityGraph` ile aynı sorguda geliyor; 20 satırlık sayfada 20 ayrı sorgu (N+1) atılmıyor. Geçmişte de işlemi yapan kişi aynı sorguda geliyor.
+- Geçmiş, ortak `LeaveRequestDetailView`'a değil detay cevabına ayrı alan olarak eklendi; böylece talep açma, onay ve iptal cevapları (Sude'nin kodu dahil) değişmedi.
+- Detayı görme yetkisi kural kopyalanmadan `ApproverResolver.canDecide` ile kontrol ediliyor; yöneticisi pasif olan çalışanın talebini İK da görebiliyor.
+**Testler:**
+- `MyLeaveRequestsIntegrationTest` — gerçek giriş ve PostgreSQL ile 8 test: sadece kendi talepleri ve sıralama, sayfalama ve durum filtresi, geçersiz sayfa büyüklüğü ve durum 400, token yok 401, sahibi detayı ve geçmişi görüyor, yönetici ve İK görüyor, başka çalışan 403, olmayan talep 404
+**Karşılaştığım sorun ve çözümü:**
+- Yok
+**Sunumda anlatacağım tek cümle:**
+Çalışan id'si istekte değil token'da olduğu için herkes sadece kendi listesini görür; detayı kimin görebileceği tek bir metotta, onay kuralıyla aynı yerden kontrol edilir.
+**Açık kalanlar:**
+- #128 birleştikten sonra bu PR'ın taban commit'leri kendiliğinden düşecek.
