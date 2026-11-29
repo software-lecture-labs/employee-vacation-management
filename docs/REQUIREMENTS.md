@@ -6,7 +6,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 - ⬜ henüz karşılanmadı · ✅ karşılandı (kod `dev`'e birleşti, testi var, Swagger'da çalışıyor)
 - Bir satır yalnızca onu karşılayan PR birleştiğinde, o PR'ın son commit'inde ✅ yapılır ve PR numarası yazılır.
 
-**Özet:** Zorunlu FR 23 / 34 · Bonus FR 0 / 4 · İş kuralı 12 / 18 · Kalite gereksinimi 1 / 11
+**Özet:** Zorunlu FR 24 / 34 · Bonus FR 0 / 4 · İş kuralı 12 / 18 · Kalite gereksinimi 1 / 11
 
 ---
 
@@ -67,7 +67,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | FR-28 | İptal talebini kabul ve red (T2) | `POST .../cancel-request/approve`, `POST .../cancel-request/reject` | `ApproveLeaveCancellation`, `RejectLeaveCancellation` | Sude || #122 |
 | ✅ | FR-29 | İptal talebinden vazgeçme | `POST .../cancel-request/withdraw` | `WithdrawLeaveCancellation` | Sude || #122 |
 | ⬜ | FR-30 | Yaklaşan iptal talebi uyarısı | `GET /api/leave-requests/pending` içinde acil bayrağı | `CancellationUrgencyPolicy` | Onur | |
-| ⬜ | FR-31 | Gece zamanlanmış görev: süresi dolan iptal talebi sonuçsuz olur (T5) | Zamanlayıcı, her gece 00:05 | `ExpireCancellationRequests` | Onur | |
+| ✅ | FR-31 | Gece zamanlanmış görev: süresi dolan iptal talebi sonuçsuz olur (T5) | Zamanlayıcı, her gece 00:05 | `ExpireCancellationRequests` | Onur | #132 |
 
 ### 1.6 İzin geçmişi
 
@@ -140,7 +140,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | T2 | Onaylı iznin iptali: durum, geçmiş, bakiye iadesi | `CancelLeave`, `ApproveLeaveCancellation` | Herhangi bir adım hata verirse izin APPROVED kalır, gün iade edilmez | `LeaveCancellationIntegrationTest.aFailureInTheRefundRollsBackTheCancellation`, `...aFailureInTheRefundKeepsTheCancellationRequestOpen` | Sude | #122 |
 | ✅ | T3 | Yıllık hak ediş: tüm aktif çalışanlar | `RunAnnualAccrual` | Bir çalışanda hata olursa hiçbir çalışana hak yazılmaz | `RunAnnualAccrualIntegrationTest.aFailureHalfwayRollsBackEverythingAndTheYearCanBeRunAgain` | Zehra | #108 |
 | ✅ | T4 | Çalışan ekleme ve ilk bakiyeler | `CreateEmployee` | Bakiye adımı hata verirse çalışan da oluşmaz | `CreateEmployeeIntegrationTest.aFailureInTheBalanceStepRollsBackTheEmployee` | Sude | #119 |
-| ⬜ | T5 | Süresi dolan iptal taleplerini sonuçsuz yapma | `ExpireCancellationRequests` | Her talep kendi transaction'ında; biri hata verirse diğerleri etkilenmez | | Onur | |
+| ✅ | T5 | Süresi dolan iptal taleplerini sonuçsuz yapma | `ExpireCancellationRequests` | Her talep kendi transaction'ında; biri hata verirse diğerleri etkilenmez | `ExpireCancellationRequestsIntegrationTest.failureInOneRequestRollsBackOnlyThatRequest` | Onur | #132 |
 
 ---
 
