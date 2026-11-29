@@ -6,7 +6,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 - ⬜ henüz karşılanmadı · ✅ karşılandı (kod `dev`'e birleşti, testi var, Swagger'da çalışıyor)
 - Bir satır yalnızca onu karşılayan PR birleştiğinde, o PR'ın son commit'inde ✅ yapılır ve PR numarası yazılır.
 
-**Özet:** Zorunlu FR 18 / 34 · Bonus FR 0 / 4 · İş kuralı 7 / 18 · Kalite gereksinimi 0 / 11
+**Özet:** Zorunlu FR 21 / 34 · Bonus FR 0 / 4 · İş kuralı 11 / 18 · Kalite gereksinimi 1 / 11
 
 ---
 
@@ -48,9 +48,9 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 
 | Durum | Kod | Gereksinim | Endpoint / bileşen | Use case | Sorumlu | PR |
 |---|---|---|---|---|---|---|
-| ⬜ | FR-14 | İzin talebi açma | `POST /api/leave-requests` | `SubmitLeave` | Bilge | |
-| ⬜ | FR-16 | Bakiye yetmezse talebin reddi | `POST /api/leave-requests` (422) | `SubmitLeave` | Bilge | |
-| ⬜ | FR-17 | Çakışan tarih engeli | `POST /api/leave-requests` (409) | `SubmitLeave` | Bilge | |
+| ✅ | FR-14 | İzin talebi açma | `POST /api/leave-requests` | `SubmitLeave` | Bilge | #95, #128 |
+| ✅ | FR-16 | Bakiye yetmezse talebin reddi | `POST /api/leave-requests` (422) | `SubmitLeave` | Bilge | #128 |
+| ✅ | FR-17 | Çakışan tarih engeli | `POST /api/leave-requests` (409) | `SubmitLeave` | Bilge | #128 |
 | ⬜ | FR-18 | Bekleyen talebi geri çekme | `POST /api/leave-requests/{id}/withdraw` | `WithdrawLeave` | Bilge | |
 | ⬜ | FR-19 | Kendi taleplerini listeleme ve detay | `GET /api/leave-requests/mine`, `GET /api/leave-requests/{id}` | `GetMyLeaves`, `GetLeaveDetail` | Bilge | |
 | ⬜ | FR-20 | Onay bekleyenler listesi | `GET /api/leave-requests/pending` | `GetPendingApprovals` | Bilge | |
@@ -94,13 +94,13 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | BR-01 | İzin gününe başlangıç ve bitiş dahildir; sadece Pazartesi–Cuma sayılır | `WorkingDayCalculator` | Zehra | #8 |
 | ⬜ | BR-02 | Resmi tatiller izin gününden düşülür (bonus) | `HolidayAwareWorkingDayCalculator` | Sude | |
 | ✅ | BR-03 | Yıllık ve mazeret izni bakiyeden düşer; hastalık ve ücretsiz izin düşmez | `LeaveBalanceService` | Zehra | #97 |
-| ⬜ | BR-04 | Mazeret izni yılda en fazla 5 gün | `SubmitLeaveHandler` | Bilge | |
+| ✅ | BR-04 | Mazeret izni yılda en fazla 5 gün | `SubmitLeaveHandler` | Bilge | #128 |
 | ⬜ | BR-05 | Bakiye negatife düşmez; talepte ve onayda iki kez kontrol edilir | `SubmitLeaveHandler`, `LeaveBalanceService.deduct` | Bilge, Zehra | |
-| ⬜ | BR-06 | Geçmiş tarihe talep yok, bitiş başlangıçtan önce olamaz, en fazla 30 iş günü | `SubmitLeaveValidator` | Bilge | |
-| ⬜ | BR-07 | Onaylayıcı sırası: İK'nın talebini başka bir İK, diğerlerini yönetici, yöneticisi yoksa İK onaylar | `ApproverResolver` | Bilge | |
+| ✅ | BR-06 | Geçmiş tarihe talep yok, bitiş başlangıçtan önce olamaz, en fazla 30 iş günü | `SubmitLeaveValidator` | Bilge | #95, #128 |
+| ✅ | BR-07 | Onaylayıcı sırası: İK'nın talebini başka bir İK, diğerlerini yönetici, yöneticisi yoksa İK onaylar | `ApproverResolver` | Bilge | #94 |
 | ✅ | BR-08 | Onaylı izin sadece başlangıçtan önce iptal edilebilir | `LeaveRequest` (`cancel`, `requestCancellation`, `approveCancellationRequest`); `CancelLeaveHandler`, `RequestLeaveCancellationHandler`, `ApproveLeaveCancellationHandler` | Sude | #122 |
 | ⬜ | BR-09 | Red ve iptalde gerekçe zorunlu | `RejectLeaveValidator`, `CancelLeaveValidator`, `RequestLeaveCancellationValidator` | Bilge, Sude | |
-| ⬜ | BR-10 | Pasif çalışan giriş yapamaz, talep açamaz | `LoginHandler`, `SubmitLeaveHandler` | Onur, Bilge | |
+| ✅ | BR-10 | Pasif çalışan giriş yapamaz, talep açamaz | `LoginHandler`, `SubmitLeaveHandler` | Onur, Bilge | #104, #128 |
 | ⬜ | BR-11 | Yıllık hak ediş aynı yıl iki kez çalıştırılamaz | `RunAnnualAccrualHandler`, `annual_accrual_runs` tablosu | Zehra | |
 | ⬜ | BR-12 | Kullanılmayan yıllık izin sonraki yıla devreder (bonus) | `RunCarryOverHandler`, `LeaveBalanceService.carryOver` | Zehra | |
 | ✅ | BR-13 | En az 2 aktif İK bulunmalı | `HrMinimumRule` (`UpdateEmployeeHandler`, `DeactivateEmployeeHandler`) | Sude | #120 |
@@ -120,7 +120,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ⬜ | NFR-02 | Statik analizde Reliability, Security, Maintainability notları A; Quality Gate yeşil | Yerel SonarQube panosu, README'deki tarama tablosu | Sude | |
 | ⬜ | NFR-03 | Yeni kodda test kapsamı en az %80 | JaCoCo raporu, SonarQube | Herkes | |
 | ⬜ | NFR-04 | Gizli bilgiler koda yazılmaz, ortam değişkeninden okunur | `.env.example`, Sonar'da "hard-coded password" uyarısı yok | Onur | |
-| ⬜ | NFR-05 | Tüm hatalar tek biçimde JSON döner; stack trace gösterilmez | `GlobalExceptionHandler` | Bilge | |
+| ✅ | NFR-05 | Tüm hatalar tek biçimde JSON döner; stack trace gösterilmez | `GlobalExceptionHandler` | Bilge | #93 |
 | ⬜ | NFR-06 | Gelen veriler doğrulanır | Bean Validation + `XxxValidator` sınıfları ve testleri | Herkes | |
 | ⬜ | NFR-07 | Liste dönen adresler sayfalı (varsayılan 20 kayıt) | `PageResponse<T>`, Swagger | Herkes | |
 | ⬜ | NFR-08 | Aynı talep aynı anda iki kez onaylanamaz (iyimser kilit) | `@Version`, eşzamanlı onay entegrasyon testi | Bilge | |
