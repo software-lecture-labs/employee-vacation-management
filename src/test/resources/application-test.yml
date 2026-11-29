@@ -8,6 +8,9 @@ logging:
 
 # Testlere özel, gerçek olmayan JWT anahtarı (en az 32 bayt). Gerçek anahtar .env'de durur.
 app:
+  # Testlerde zamanlayıcı kapalı; gece görevi testten elle çağrılır.
+  scheduling:
+    enabled: false
   security:
     jwt:
       secret: test-only-jwt-signing-key-not-used-in-any-environment
