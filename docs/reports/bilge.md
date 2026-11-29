@@ -243,3 +243,31 @@ Handler sadece "bu talep senin mi" diye bakar; "bekleyen talep mi" kuralını en
 "Kim onaylar" kuralı tek yerde yazılı; liste aynı kuralı sorguda uygulayarak herkese sadece kendi kararını gösterir.
 **Açık kalanlar:**
 - FR-30 satırının işaretlenmesi ve gece görevi (FR-31, BR-18'in ikinci yarısı) Onur'da.
+
+## 29 Kasım 2026 — feat(leave-request): izin onayı (T1) ve gerekçeli red (#132)
+**İlgili gereksinimler:** FR-21, FR-22, FR-24, BR-05, BR-07, BR-09, BR-16, T1
+**Use case(ler):** `ApproveLeave` — `POST /api/leave-requests/{id}/approve`; `RejectLeave` — `POST /api/leave-requests/{id}/reject`
+**Ne yaptım:**
+- Onay: durum APPROVED, geçmişe satır, günler bakiyeden düşülüyor; cevap talebin ayrıntısı.
+- Red: gövdede gerekçe (`{"reason": "..."}`), durum REJECTED, gerekçe talebe ve geçmişe yazılıyor; bakiye değişmiyor.
+- İki uca da sadece `MANAGER` ve `HR` girebiliyor; asıl yetki kontrolü Handler'da `ApproverResolver.checkCanDecide` ile.
+**Validator'a koyduğum kurallar:**
+- Onay: alanlar arası kural yok; id zorunlu ve pozitif.
+- Red: talep seçilmiş olmalı ve gerekçe boş olmamalı; sadece boşluktan oluşan gerekçe de boş sayılıyor (BR-09). Uzunluk en fazla 500 (anotasyon).
+**Handler'daki kurallar ve transaction:**
+- İkisi de `@Transactional`. Olmayan talep 404; kendi talebi 403 `SELF_APPROVAL_NOT_ALLOWED` (FR-24); onaylayıcısı olmadığı talep 403 (BR-07); bekleyen değilse 409 (kural entity'de).
+- Onayda sıra: durum → geçmiş → bakiye. Bakiye yetmezse `InsufficientBalanceException` (422) ve önceki iki adım da geri alınıyor (T1, BR-05'in ikinci kontrolü).
+- Aynı talebe aynı anda iki onay gelirse talebin `@Version` alanı ikincisini 409 ile durduruyor (NFR-08; eşzamanlı testi ayrı PR'da).
+**Neden böyle yaptım (tasarım kararları):**
+- Bakiye talep açılırken de kontrol ediliyor ama arada başka bir izin onaylanmış olabilir; bu yüzden onayda tekrar kontrol şart. Kontrolü ayrıca yazmadım, `deduct` zaten yetmezse hata veriyor ve transaction geri alıyor.
+- Red gerekçesi kontrolünü Validator'a koydum (gereksinim tablosunda da orada); böylece Handler'a hiç gitmeden 400 dönüyor.
+- Sude'nin iptal uçlarındaki `withId` yöntemini red için de kullandım; id yoldan, gerekçe gövdeden geliyor.
+**Testler:**
+- `LeaveDecisionIntegrationTest` (mediator + PostgreSQL) — 13 test: onay ve bakiye düşümü, hastalık izninde bakiye değişmiyor, yöneticisiz çalışanı İK onaylıyor, kendi talebini onaylayamama, başka yönetici ve aktif yöneticisi olan çalışanda İK onaylayamıyor, ikinci onay 409 ve bakiye bir kez düşüyor, olmayan talep 404, **rollback senaryo A** (bakiye 5, iki 3 günlük talep; ikinci onay geri alınıyor), **rollback senaryo B** (geçmiş yazılamazsa hiçbir şey değişmiyor), gerekçeli red, boş gerekçe, kendi talebini reddedememe, reddedilen talep onaylanamıyor
+- `LeaveDecisionEndpointIntegrationTest` (HTTP) — 5 test: onay 200, red 200, gerekçesiz red 400, çalışan rolü 403, token yok 401
+**Karşılaştığım sorun ve çözümü:**
+- Senaryo B'de `LeaveHistoryService`'i doğrudan spy yapmak `MANDATORY` yüzünden testleri bozuyordu (TEST_PLAN'daki not); bir alt katman olan `LeaveRequestHistoryRepository.saveAndFlush`'ı bozdum.
+**Sunumda anlatacağım tek cümle:**
+Onayda durum, geçmiş ve bakiye tek transaction'da değişir; bakiye yetmezse üçü birden geri alınır, talep PENDING kalır.
+**Açık kalanlar:**
+- Eşzamanlı onay testi (NFR-08, senaryo C) sonraki PR'da.
