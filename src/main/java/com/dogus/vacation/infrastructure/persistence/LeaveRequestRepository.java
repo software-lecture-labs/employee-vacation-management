@@ -8,6 +8,9 @@ import com.dogus.vacation.domain.model.Employee;
 import com.dogus.vacation.domain.model.LeaveRequest;
 import com.dogus.vacation.domain.model.LeaveType;
 import com.dogus.vacation.domain.model.enums.LeaveRequestStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -48,4 +51,15 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
                               @Param("statuses") Collection<LeaveRequestStatus> statuses,
                               @Param("from") LocalDate from,
                               @Param("to") LocalDate to);
+
+    /**
+     * Çalışanın talepleri, sayfalı (FR-19). Çalışan ve izin türü aynı sorguda gelir; listede
+     * her satır için ayrı sorgu (N+1) atılmaz.
+     */
+    @EntityGraph(attributePaths = {"employee", "leaveType"})
+    Page<LeaveRequest> findByEmployee(Employee employee, Pageable pageable);
+
+    /** {@link #findByEmployee} ile aynı, sadece verilen durumdakiler. */
+    @EntityGraph(attributePaths = {"employee", "leaveType"})
+    Page<LeaveRequest> findByEmployeeAndStatus(Employee employee, LeaveRequestStatus status, Pageable pageable);
 }
