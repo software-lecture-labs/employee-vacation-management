@@ -270,3 +270,28 @@ Uygulama aynı WAR dosyasıyla hem `java -jar` ile hem Docker'da çalışıyor; 
 Şifre değiştirmek için mevcut şifre de isteniyor; yeni şifre BCrypt ile saklanıyor ve eski şifreyle giriş hemen kapanıyor.
 **Açık kalanlar:**
 - Yok
+
+## 29 Kasım 2026 — docs(deploy): DEPLOYMENT.md, README bölümü ve Payara Micro denemesi (#136)
+**İlgili gereksinimler:** NFR-09, NFR-04 · Kriter 3 (README), Kriter 9 (uygulama sunucusu), hoca bonusu (aynı WAR Payara'da)
+**Use case(ler):** Yok (doküman ve dağıtım ayarı)
+**Ne yaptım:**
+- `docs/DEPLOYMENT.md`: ön koşullar (JDK 21, Docker, `JAVA_HOME`), `.env` değişkenleri, profiller, üç çalıştırma yolu (gömülü Tomcat, Docker Compose, Payara Micro), sorun giderme tablosu, sunum öncesi kontrol listesi.
+- README: "Kimlik, güvenlik ve gece görevi" özellik tablosu, "Kurulum ve Çalıştırma" özeti, Transaction tablosunda T5 satırı.
+- Payara için WAR'a `WEB-INF/glassfish-web.xml` (`class-loader delegate="false"`) ve `WEB-INF/beans.xml` (`bean-discovery-mode="none"`) eklendi; gömülü Tomcat bunları yok sayıyor.
+**Validator'a koyduğum kurallar:**
+- Yok
+**Handler'daki kurallar ve transaction:**
+- Yok
+**Neden böyle yaptım (tasarım kararları):**
+- README kısa tutuldu, ayrıntı `DEPLOYMENT.md`'de: hoca README'den genel resmi, dokümandan adımları görür.
+- Sorun giderme tablosu ekibin kurulumda yaşadığı gerçek hatalardan çıktı (JRE ile Maven, kapalı Docker, Virtual Machine Platform, kısa JWT anahtarı).
+- Payara çakışma önlemleri (plan 12.4) WAR'ın içinde; denemeyi yapan kişinin ek ayar yapması gerekmiyor.
+**Testler:**
+- Doküman. Mevcut testler Payara dosyalarından etkilenmiyor.
+**Karşılaştığım sorun ve çözümü:**
+- Kurulum sırasında JRE 1.8 nedeniyle "No compiler is provided" ve Docker'da "Virtual Machine Platform" hatası alındı; çözümleri sorun giderme tablosuna yazıldı.
+**Sunumda anlatacağım tek cümle:**
+Aynı WAR dosyası gömülü Tomcat'te, Docker'da ve (bonus) Payara Micro'da çalışıyor; bütün adımlar ve sık hatalar DEPLOYMENT.md'de.
+**Açık kalanlar:**
+- Payara denemesinin sonucu `DEPLOYMENT.md`'nin "Sonuç" kısmına yazılacak.
+- NFR-04, son Sonar taramasında "hard-coded password" uyarısı olmadığı görülünce işaretlenecek.
