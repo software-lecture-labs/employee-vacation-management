@@ -7,6 +7,8 @@ import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetail
 import com.dogus.vacation.application.usecase.leaverequest.detail.GetLeaveDetailResponse;
 import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesRequest;
 import com.dogus.vacation.application.usecase.leaverequest.mine.GetMyLeavesResponse;
+import com.dogus.vacation.application.usecase.leaverequest.withdraw.WithdrawLeaveRequest;
+import com.dogus.vacation.application.usecase.leaverequest.withdraw.WithdrawLeaveResponse;
 import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveRequest;
 import com.dogus.vacation.application.usecase.leaverequest.submit.SubmitLeaveResponse;
 import com.dogus.vacation.domain.model.enums.LeaveRequestStatus;
@@ -60,5 +62,11 @@ public class LeaveRequestController {
     @GetMapping("/{id}")
     public GetLeaveDetailResponse detail(@PathVariable Long id) {
         return mediator.send(new GetLeaveDetailRequest(id));
+    }
+
+    /** Talep sahibi bekleyen talebini geri çeker. */
+    @PostMapping("/{id}/withdraw")
+    public WithdrawLeaveResponse withdraw(@PathVariable Long id) {
+        return mediator.send(new WithdrawLeaveRequest(id));
     }
 }
