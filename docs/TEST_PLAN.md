@@ -184,7 +184,7 @@ satırlar sayılarak işlemin tamamen geri alındığı doğrulanır.
 
 | Kod | İşlem | Hata nasıl oluşturulur | Doğrulanan | Test | Sahip | Durum |
 |---|---|---|---|---|---|---|
-| T1 | İzin onayı: durum, geçmiş, bakiye düşümü | Senaryo A (aşağıda) | Talep PENDING; geçmiş ve hareket yok | — | Bilge | ⬜ |
+| T1 | İzin onayı: durum, geçmiş, bakiye düşümü | Senaryo A ve B (aşağıda) | Talep PENDING; geçmiş ve hareket yok | `LeaveDecisionIntegrationTest.scenarioA_…`, `scenarioB_…` | Bilge | ✅ |
 | T2 | Onaylı iznin iptali (şirket adına) | `@MockitoSpyBean BalanceTransactionRepository.save` hata fırlatır | İzin APPROVED; geçmiş satırı ve iade hareketi yok; bakiye aynı | `LeaveCancellationIntegrationTest.aFailureInTheRefundRollsBackTheCancellation` | Sude | ✅ |
 | T2 | İptal talebinin kabulü | Aynı | İzin CANCEL_REQUESTED kalır; iade yok | `LeaveCancellationIntegrationTest.aFailureInTheRefundKeepsTheCancellationRequestOpen` | Sude | ✅ |
 | T3 | Yıllık hak ediş | `@MockitoSpyBean EntitlementPolicy` 3. çalışanda hata fırlatır | Hiçbir çalışana hak yazılmaz, çalıştırma kaydı yok; yıl yeniden çalıştırılabilir | `RunAnnualAccrualIntegrationTest.aFailureHalfwayRollsBackEverythingAndTheYearCanBeRunAgain` | Zehra | ✅ |
@@ -196,8 +196,8 @@ satırlar sayılarak işlemin tamamen geri alındığı doğrulanır.
 
 | Senaryo | Nasıl oluşur | Beklenen | Test | Durum |
 |---|---|---|---|---|
-| A. Onayda bakiye yetmiyor | Bakiye 5 gün; 3'er günlük iki talep açılır (ikisi de açılışta geçer). Biri onaylanınca kalan 2 olur; ikincisi onaylanınca bakiye adımı hata verir | 422; ikinci talep PENDING, eklenen geçmiş satırı geri alınmış, bakiye 2 | Onay rollback testi (Bilge); canlı demo 5 | ⬜ |
-| B. Geçmiş yazılamıyor | `@MockitoSpyBean LeaveHistoryService` hata fırlatır | Durum, bakiye ve hareket tablosu baştaki gibi | Onay rollback testi (Bilge) | ⬜ |
+| A. Onayda bakiye yetmiyor | Bakiye 5 gün; 3'er günlük iki talep açılır (ikisi de açılışta geçer). Biri onaylanınca kalan 2 olur; ikincisi onaylanınca bakiye adımı hata verir | 422; ikinci talep PENDING, eklenen geçmiş satırı geri alınmış, bakiye 2 | `LeaveDecisionIntegrationTest.scenarioA_whenTheBalanceNoLongerCoversTheRequestTheApprovalIsRolledBack`; canlı demo 5 | ✅ |
+| B. Geçmiş yazılamıyor | `@MockitoSpyBean LeaveRequestHistoryRepository.saveAndFlush` hata fırlatır | Durum, bakiye ve hareket tablosu baştaki gibi | `LeaveDecisionIntegrationTest.scenarioB_whenTheHistoryCannotBeWrittenNothingChanges` | ✅ |
 | C. Eşzamanlı onay | İki İK aynı talebi aynı anda onaylar (iki thread) | İlki başarılı, ikincisi 409; bakiye bir kez düşer | Eşzamanlı onay testi (Bilge, NFR-08) | ⬜ |
 | D. Veritabanı son savunma hattı | Handler kontrolü atlatılmış gibi `used_days > entitled_days` yazılmaya çalışılır | CHECK ihlali, transaction tamamen geri alınır | Kalıcılık testi (Zehra) | ⬜ |
 
