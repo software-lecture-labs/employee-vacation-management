@@ -283,3 +283,25 @@ Analizdeki her kuralın ve her demo adımının karşısında onu kanıtlayan te
 Controller yalnızca çeviri yapar, her işlem dört dosyalık bir use case'tir ve mediator'dan geçer; protokol değişse yalnızca giriş katmanı yeniden yazılır.
 **Açık kalanlar:**
 - Talep/onay use case'leri ve gece görevi gelince sayıların ve diyagramdaki örneklerin güncellenmesi.
+
+## 30 Kasım 2026 — docs(sonar): teslim öncesi son tarama, test planı ve gereksinimler
+**İlgili gereksinimler:** NFR-01, NFR-02, NFR-03, NFR-06, NFR-07, NFR-10
+**Use case(ler):** yok (tarama ve doküman)
+**Ne yaptım:**
+- `dev` (`964846a`) üzerinde son SonarQube taraması: Quality Gate Passed, kapsam %97.4 (yeni kod %98.4), tekrar %0.0, Reliability ve Maintainability 0 sorun. Sonuç README tablosuna ve `docs/sonar/sonar-2026-11-30.png`'ye eklendi.
+- Tek uyarı (CSRF korumasının kapatılması, `java:S4502`) Sonar'da gerekçesiyle kabul edildi; gerekçe README'de.
+- TEST_PLAN: Bilge ve Onur'un testleri matrise işlendi (BR-03/04/05/06/07/09/10/14/16/18, demo 2–8, T1, T5, senaryo A–C); durum özeti teslim günü için güncellendi.
+- ARCHITECTURE: gece görevi (`infrastructure.scheduler`) diyagrama ve paket ağacına eklendi; sayılar güncellendi.
+- REQUIREMENTS: NFR-01, 02, 03, 06, 07, 10 ✅; FR-10 satırındaki fazla sütun düzeltildi.
+- `.gitignore`: `.sonar/` ve `.scannerwork/`.
+**Neden böyle yaptım (tasarım kararları):**
+- CSRF'i açmak yerine uyarıyı kabul ettim: API çerez kullanmıyor, kimlik `Authorization` başlığıyla geliyor; CSRF açılsa token'lı POST istekleri 403 alırdı. Kod değiştirmek yerine kararı görünür kılmak doğru yoldu.
+**Testler:**
+- `./mvnw clean verify` ve Sonar analizi BUILD SUCCESS.
+**Karşılaştığım sorun ve çözümü:**
+- Quality Gate ilk analizde "1 condition failed" (yeni kodda 1 sorun = CSRF) verdi; gerekçeli kabulden sonra Passed oldu.
+- SonarQube girişinde e-posta değil `admin` kullanıcı adı kullanılıyor.
+**Sunumda anlatacağım tek cümle:**
+Teslimde Quality Gate yeşil, kapsam %97 ve açık sorun yok; tek uyarıyı kapatmak yerine neden güvenli olduğunu yazarak kabul ettik.
+**Açık kalanlar:**
+- NFR-09 temiz kurulum provası; BR-02/FR-38 resmi tatiller (bonus) uygulanmadı.
