@@ -113,34 +113,34 @@ Sütunlar: **Senaryo** (analiz dokümanındaki adıyla) · **Karşılayan yer** 
 |---|---|---|---|---|---|
 | BR-01 İş günü: başlangıç ve bitiş dahil, Pzt–Cum | `WeekdayWorkingDayCalculator` | `WorkingDayCalculatorContractTest.countsWorkingDaysIncludingStartAndEnd` (6 durum: tek gün, Pzt–Cum, Cuma–Pzt, hafta sonu, iki hafta), `rejectsEndDateBeforeStartDate` | Zehra | ✅ | |
 | BR-02 Resmi tatiller düşülür (bonus) | `HolidayAwareWorkingDayCalculator` | Aynı sözleşme testinden türeyecek (LSP) | Sude | ⬜ | FR-38 ile birlikte |
-| BR-03 Hastalık ve ücretsiz izin bakiyeden düşmez | `LeaveBalanceService` | `LeaveBalanceServiceIntegrationTest.deductDoesNothingForLeaveTypesThatDoNotUseTheBalance`, `refundIgnoresLeaveTypesThatDoNotUseTheBalance` | Zehra | 🟡 | Onaydan sonra bakiyenin değişmediği (T1, Bilge) |
-| BR-04 Mazeret izni yılda en fazla 5 gün | `SubmitLeaveHandler` | — | Bilge | ⬜ | 6. gün talebi 422 |
-| BR-05 Bakiye negatife düşmez, iki kez kontrol | `LeaveBalance.use`, `LeaveBalanceService.deduct`, `SubmitLeaveHandler` | `LeaveBalanceTest.useRejectsMoreDaysThanRemainingAndKeepsTheBalance`, `LeaveBalanceServiceIntegrationTest.deductRollsBackWhenTheBalanceIsInsufficient` | Bilge, Zehra | 🟡 | Talep açarken kontrol; rollback senaryoları A ve D |
-| BR-06 Geçmiş tarih yok, bitiş ≥ başlangıç, en fazla 30 iş günü | `SubmitLeaveValidator` | `SubmitLeaveValidatorTest.pastStartDateIsRejected`, `endBeforeStartIsRejected`, `rangeCrossingYearIsRejected`, `requestStartingTodayIsAllowed` | Bilge | 🟡 | 30 iş günü sınırı; uç noktada 400 |
-| BR-07 Onaylayıcı sırası (İK → başka İK, yönetici, yöneticisizse İK) | `ApproverResolver` | `ApproverResolverTest.employeeWithActiveManagerIsDecidedByThatManagerOnly`, `employeeWithoutManagerIsDecidedByAnyHr`, `inactiveManagerCountsAsNoManager`, `hrRequestIsDecidedByAnotherHrEvenIfHrHasManager`, `ownRequestIsForbiddenWithSelfApprovalCode` | Bilge | 🟡 | Onay uç noktasında aynı dallar |
+| BR-03 Hastalık ve ücretsiz izin bakiyeden düşmez | `LeaveBalanceService`, `SubmitLeaveHandler` | `LeaveBalanceServiceIntegrationTest.deductDoesNothingForLeaveTypesThatDoNotUseTheBalance`; `SubmitLeaveIntegrationTest.sickLeaveNeedsNoBalance`; `LeaveDecisionIntegrationTest.approvingASickLeaveDoesNotTouchTheBalance` | Zehra, Bilge | ✅ | |
+| BR-04 Mazeret izni yılda en fazla 5 gün | `SubmitLeaveHandler` | `SubmitLeaveIntegrationTest.excuseLeaveCannotExceedFiveDaysInAYearCountingPendingRequests` | Bilge | ✅ | |
+| BR-05 Bakiye negatife düşmez, iki kez kontrol | `SubmitLeaveHandler`, `LeaveBalance.use`, `LeaveBalanceService.deduct` | `SubmitLeaveIntegrationTest.insufficientBalanceIsRejectedWith422`; `LeaveDecisionIntegrationTest.scenarioA_whenTheBalanceNoLongerCoversTheRequestTheApprovalIsRolledBack`; `LeaveBalanceTest.useRejectsMoreDaysThanRemainingAndKeepsTheBalance` | Bilge, Zehra | 🟡 | Veritabanı CHECK kısıtının testi (senaryo D, Zehra) |
+| BR-06 Geçmiş tarih yok, bitiş ≥ başlangıç, en fazla 30 iş günü | `SubmitLeaveValidator`, `SubmitLeaveHandler` | `SubmitLeaveValidatorTest.pastStartDateIsRejected`, `endBeforeStartIsRejected`, `rangeCrossingYearIsRejected`; `SubmitLeaveIntegrationTest.moreThan30WorkingDaysIsRejectedWith400`, `weekendOnlyRangeIsRejectedWith400`, `pastStartDateIsRejectedByTheValidator` | Bilge | ✅ | |
+| BR-07 Onaylayıcı sırası (İK → başka İK, yönetici, yöneticisizse İK) | `ApproverResolver` | `ApproverResolverTest` (8 test); `LeaveDecisionIntegrationTest.hrApprovesTheRequestOfAnEmployeeWithoutAManager`, `hrCannotApproveWhileTheEmployeesManagerIsActive`, `anotherManagerCannotApprove`, `nobodyCanApproveTheirOwnRequest`; `PendingApprovalsIntegrationTest.requestOfInactiveManagersTeamGoesToHr` | Bilge | ✅ | |
 | BR-08 Onaylı izin sadece başlamadan iptal edilir | `LeaveRequest.cancel`, `requestCancellation`, `approveCancellationRequest` | `LeaveRequestTest.startedLeaveCannotBeCancelled`, `cancellationRequestNotAllowedOnStartDayOrForPendingRequest`, `cancellationRequestCannotBeApprovedOnceLeaveStarted`; `LeaveCancellationIntegrationTest.aStartedLeaveCannotBeCancelled`, `noCancellationRequestForAStartedLeave` | Sude | ✅ | |
-| BR-09 Red ve iptalde gerekçe zorunlu | `CancelLeaveValidator`, `RequestLeaveCancellationValidator`, `LeaveRequest.reject` | `LeaveCancellationIntegrationTest.theReasonIsRequired`, `LeaveCancellationControllerIntegrationTest.cancellingWithoutAReasonIs400`, `LeaveRequestTest.rejectRequiresReason` | Sude, Bilge | 🟡 | Red uç noktasında 400 (Bilge) |
-| BR-10 Pasif çalışan giriş yapamaz, talep açamaz | `LoginHandler`, `SubmitLeaveHandler` | `LoginHandlerTest.inactiveEmployeeCannotSignInEvenWithCorrectPassword`, `AuthenticationAndAuthorizationIntegrationTest.inactiveEmployeeCannotSignIn`, `EmployeeControllerIntegrationTest.aDeactivatedEmployeeCanNoLongerLogIn` | Onur, Bilge | 🟡 | Talep açamama (Bilge) |
+| BR-09 Red ve iptalde gerekçe zorunlu | `RejectLeaveValidator`, `CancelLeaveValidator`, `RequestLeaveCancellationValidator` | `LeaveDecisionIntegrationTest.aRejectionWithoutAReasonIsRefused`; `LeaveDecisionEndpointIntegrationTest.rejectWithoutAReasonIs400`; `LeaveCancellationIntegrationTest.theReasonIsRequired`; `LeaveCancellationControllerIntegrationTest.cancellingWithoutAReasonIs400` | Bilge, Sude | ✅ | |
+| BR-10 Pasif çalışan giriş yapamaz, talep açamaz | `LoginHandler` | `LoginHandlerTest.inactiveEmployeeCannotSignInEvenWithCorrectPassword`, `AuthenticationAndAuthorizationIntegrationTest.inactiveEmployeeCannotSignIn`, `EmployeeControllerIntegrationTest.aDeactivatedEmployeeCanNoLongerLogIn`; `ChangeMyPasswordHandlerTest.inactiveEmployeeCannotChangePassword` | Onur | ✅ | Pasif çalışan token alamadığı için talep de açamaz |
 | BR-11 Hak ediş aynı yıl iki kez çalışmaz | `RunAnnualAccrualHandler`, `annual_accrual_runs` tekil kısıtı | `RunAnnualAccrualIntegrationTest.aSecondRunForTheSameYearIsRejectedAndChangesNothing`, `RunAnnualAccrualHandlerTest.aConcurrentRunForTheSameYearIsReportedAsAlreadyRun`, `LeaveBalanceControllerIntegrationTest.runningTheSameYearTwiceIs409` | Zehra | ✅ | |
 | BR-12 Kullanılmayan yıllık izin devreder (bonus) | `RunCarryOverHandler`, `LeaveBalanceService.carryOver` | `RunCarryOverIntegrationTest.carriesTheRemainingAnnualDaysToThisYear`, `runningItAgainCarriesNothingMore`, `requiresThisYearsAccrualToHaveRun` | Zehra | ✅ | |
 | BR-13 En az 2 aktif İK | `HrMinimumRule` | `EmployeeChangesIntegrationTest.oneOfTheLastTwoActiveHrCannotBeDeactivated`, `theRoleOfOneOfTheLastTwoActiveHrCannotChange`, `anHrCanBeDeactivatedWhenThreeActiveHrExist`; `EmployeeControllerIntegrationTest.theLastActiveHrCannotBeDeactivated` | Sude | ✅ | |
-| BR-14 Sadece talep sahibi, sadece bekleyen talebini geri çeker | `LeaveRequest.withdraw`, `WithdrawLeaveHandler` | `LeaveRequestTest.onlyPendingRequestCanBeWithdrawn` | Bilge | 🟡 | Uç nokta: başkasının talebi 403, onaylı talep 409 |
+| BR-14 Sadece talep sahibi, sadece bekleyen talebini geri çeker | `LeaveRequest.withdraw`, `WithdrawLeaveHandler` | `LeaveRequestTest.onlyPendingRequestCanBeWithdrawn`; `WithdrawLeaveIntegrationTest.ownerWithdrawsPendingRequestAndHistoryGetsASecondRow`, `managerCannotWithdrawSomeoneElsesRequest`, `withdrawnRequestCannotBeWithdrawnAgain` | Bilge | ✅ | |
 | BR-15 İptal yetkisi (yönetici; yöneticisizse İK; İK'nın iznini başka İK) | `ApproverResolver` (`CancelLeaveHandler`) | `LeaveCancellationIntegrationTest.theManagerCancelsAnApprovedLeaveAndTheDaysAreRefunded`, `anHrCannotCancelTheLeaveOfSomeoneWhoHasAManager`, `anHrCancelsTheLeaveOfSomeoneWithoutAManager`, `anotherHrCancelsAnHrLeaveButNotTheirOwn`; `LeaveCancellationControllerIntegrationTest.anEmployeeCannotUseTheCompanyCancellation` | Sude | ✅ | |
-| BR-16 Her durum değişikliği aynı transaction'da geçmişe yazılır | `LeaveHistoryService` (`propagation = MANDATORY`) | `LeaveHistoryServiceIntegrationTest.historyIsRolledBackWithTheSurroundingTransaction`, `refusesToRunOutsideATransaction`, `insertsImmediatelyInsideTheTransaction` | Zehra | 🟡 | Rollback senaryosu B (onayda geçmiş yazılamazsa) |
+| BR-16 Her durum değişikliği aynı transaction'da geçmişe yazılır | `LeaveHistoryService` (`propagation = MANDATORY`) | `LeaveHistoryServiceIntegrationTest.historyIsRolledBackWithTheSurroundingTransaction`, `refusesToRunOutsideATransaction`; `LeaveDecisionIntegrationTest.scenarioB_whenTheHistoryCannotBeWrittenNothingChanges`; `SubmitLeaveIntegrationTest.submitReturns201WithPendingRequestAndWritesFirstHistoryRow` | Zehra, Bilge | ✅ | |
 | BR-17 İptal talebine onaylayıcı karar verir; günler sadece kabulde iade | `ApproveLeaveCancellationHandler`, `RejectLeaveCancellationHandler`, `WithdrawLeaveCancellationHandler` | `LeaveCancellationIntegrationTest.theOwnerRequestsACancellationAndNoDaysAreRefundedYet`, `theManagerApprovesTheCancellationRequestAndTheDaysAreRefunded`, `theManagerRejectsTheCancellationRequestAndTheLeaveStaysApproved`, `theOwnerWithdrawsTheCancellationRequest`, `theOwnerCannotApproveTheirOwnCancellationRequest` | Sude | ✅ | |
-| BR-18 3 gün kala acil; başlangıçta sonuçsuz | `LeaveRequest.expireCancellationRequest`, `CancellationUrgencyPolicy`, gece görevi | `LeaveRequestTest.cancellationRequestExpiresOnStartDayOnly` | Onur | 🟡 | Acil bayrağı ve gece görevi (sabit `Clock` ile) |
+| BR-18 3 gün kala acil; başlangıçta sonuçsuz | `PendingApprovalView.urgent`, `ExpireCancellationRequestsHandler`, `CancellationExpiryJob` | `PendingApprovalsIntegrationTest.cancellationRequestsAreListedAndCloseOnesAreUrgent`; `ExpireCancellationRequestsIntegrationTest.expiresRequestsWhoseStartDayHasCome`, `runningTwiceDoesNothingTheSecondTime`; `CancellationExpiryJobTest.runsEveryNightAtFivePastMidnightIstanbulTime`; `LeaveRequestTest.cancellationRequestExpiresOnStartDayOnly` | Bilge, Onur | ✅ | |
 
 ### 5.2 Rol senaryoları ve yetki
 
 | Senaryo | Karşılayan yer | Test | Sahip | Durum | Bekleyen |
 |---|---|---|---|---|---|
 | Token yok veya bozuk → 401 | `SecurityConfig` | `AuthenticationAndAuthorizationIntegrationTest.requestWithoutTokenIs401`, `tamperedTokenIs401`; her controller testinde `...WithoutATokenIs401` | Onur | ✅ | |
-| Yanlış rol → 403, ortak hata biçimi | `@PreAuthorize` | `AuthenticationAndAuthorizationIntegrationTest.employeeGets403OnHrOnlyEndpoints`; `EmployeeControllerIntegrationTest.aManagerCannotCreateAnEmployee`, `DepartmentControllerIntegrationTest.anEmployeeCannotCreateADepartment` | Onur, herkes | ✅ | |
+| Yanlış rol → 403, ortak hata biçimi | `@PreAuthorize` | `RoleBasedAuthorizationIntegrationTest.roleWithoutPermissionIs403`, `roleWithPermissionPassesTheRoleCheck` (bütün uç noktalar, tablo halinde); `AuthenticationAndAuthorizationIntegrationTest.employeeGets403OnHrOnlyEndpoints` | Onur | ✅ | |
 | Giriş: yanlış şifre ile bilinmeyen e-posta aynı cevabı alır | `LoginHandler` | `AuthenticationAndAuthorizationIntegrationTest.unknownEmailGetsSameAnswerAsWrongPassword`, `LoginHandlerTest.unknownEmailIs401AndStillComparesAPassword` | Onur | ✅ | |
 | Yönetici yalnızca kendi ekibinin bakiyesini görür | `GetEmployeeBalancesHandler` | `LeaveBalanceControllerIntegrationTest.managerSeesTheirOwnTeamMember`, `managerCannotSeeSomeoneOutsideTheirTeam`; `GetEmployeeBalancesHandlerTest.aManagerCannotSeeAnotherManagersTeamMember` | Zehra | ✅ | |
-| Çalışan talep detayında onaylayanı, red/iptal gerekçesini görür | `LeaveRequestMapper.toDetailView` | `LeaveRequestMapperTest.detailViewOfPendingRequestHasNoDecisionYet`; iptal cevabında `cancelReason` (`LeaveCancellationControllerIntegrationTest`) | Bilge | 🟡 | `GET /api/leave-requests/{id}` uç noktası |
-| Yönetici onaydan önce mevcut bakiyeyi görür | `GetPendingApprovalsResponse.currentBalance` | — | Bilge | ⬜ | Bekleyenler listesi testi |
-| İK-1'in talebini İK-2 onaylar | `ApproverResolver` | `ApproverResolverTest.hrRequestIsDecidedByAnotherHrEvenIfHrHasManager` | Bilge | 🟡 | Onay uç noktasında |
+| Çalışan talep detayında onaylayanı, red/iptal gerekçesini görür | `GetLeaveDetail` | `MyLeaveRequestsIntegrationTest.ownerSeesDetailAndHistory`, `otherEmployeeCannotSeeTheDetail`, `managerAndHrCanSeeTheDetail` | Bilge | ✅ | |
+| Yönetici onaydan önce mevcut bakiyeyi görür | `GET /api/employees/{id}/leave-balances` | `LeaveBalanceControllerIntegrationTest.managerSeesTheirOwnTeamMember`, `managerCannotSeeSomeoneOutsideTheirTeam` | Zehra | ✅ | |
+| İK-1'in talebini İK-2 onaylar | `ApproverResolver`, `GetPendingApprovals` | `ApproverResolverTest.hrRequestIsDecidedByAnotherHrEvenIfHrHasManager`; `PendingApprovalsIntegrationTest.hrSeesEmployeesWithoutManagerAndOtherHrButNotOwnRequest` | Bilge | ✅ | |
 | İK şirket izin geçmişini filtreler | `SearchLeaveHistoryHandler` | `SearchLeaveHistoryIntegrationTest.filtersByDepartmentEmployeeAndStatus`, `combinesFilters`, `dateFilterIncludesTheWholeOfBothDaysInIstanbulTime`, `loadsAPageWithoutAQueryPerRow`; `LeaveHistoryControllerTest` | Zehra | ✅ | |
 | Talep sahibi dışındakiler iptal talebi açamaz / geri alamaz | `RequestLeaveCancellationHandler`, `WithdrawLeaveCancellationHandler` | `LeaveCancellationIntegrationTest.onlyTheOwnerCanRequestACancellation`, `onlyTheOwnerCanWithdrawTheCancellationRequest` | Sude | ✅ | |
 
@@ -152,28 +152,28 @@ README, "Demo Kullanıcıları".
 | Demo adımı | Karşılayan yer | Test | Sahip | Durum | Bekleyen |
 |---|---|---|---|---|---|
 | 1. İK çalışan ekler; hak kıdem ve yaşa göre hesaplanır (T4) | `POST /api/employees`, `EntitlementPolicy` | `EmployeeControllerIntegrationTest.hrCreatesAnEmployeeWithInitialBalances`, `theNewEmployeeCanLogIn`; `CreateEmployeeIntegrationTest.opensThisYearsAnnualAndExcuseBalancesInTheSameTransaction`; `SeniorityAndAgeEntitlementPolicyTest.calculatesAnnualLeaveDaysBySeniorityAndAge` | Sude, Zehra | ✅ | |
-| 2. Cuma–Salı talebi 3 iş günü | `POST /api/leave-requests` | `WorkingDayCalculatorContractTest` (Cuma–Pazartesi = 2) | Bilge | 🟡 | Talep uç noktasında `workingDays = 3` |
-| 3. Aynı tarihe ikinci talep çakışır (409) | `SubmitLeaveHandler` (FR-17) | — | Bilge | ⬜ | |
-| 4. Yönetici onaylar; bakiye düşer, hareket oluşur (T1) | `POST /api/leave-requests/{id}/approve` | `LeaveBalanceServiceIntegrationTest.deductIncreasesUsedDaysAndRecordsADeduction`; `LeaveRequestTest.approveRecordsDecision` | Bilge | 🟡 | Onay entegrasyon testi |
-| 5. Rollback gösterisi (T1, senaryo A) | `ApproveLeaveHandler` | — | Bilge (DBeaver: Zehra) | ⬜ | Bölüm 6, senaryo A |
-| 6. Çalışan onay adresini çağırır → 403 | `@PreAuthorize` | `AuthenticationAndAuthorizationIntegrationTest.employeeGets403OnHrOnlyEndpoints` (aynı mekanizma) | Onur | 🟡 | Onay adresine özel 403 testi |
-| 7. İK-1 kendi talebini onaylayamaz; İK-2 onaylar (FR-24, BR-07) | `ApproverResolver` | `ApproverResolverTest.ownRequestIsForbiddenWithSelfApprovalCode`, `hrRequestIsDecidedByAnotherHrEvenIfHrHasManager` | Bilge | 🟡 | Onay uç noktasında 403 |
-| 8. İptal talebi kabul edilir; günler iade edilir, İK geçmişinde görünür (T2) | `/cancel-request`, `/cancel-request/approve`, `GET /api/leave-requests/history` | `LeaveCancellationControllerIntegrationTest.theEmployeeRequestsAndTheManagerApprovesTheCancellation`; `LeaveCancellationIntegrationTest.theManagerApprovesTheCancellationRequestAndTheDaysAreRefunded` (geçmiş satırları dahil) | Sude, Zehra | ✅ | Canlı demoda iznin önce onay akışıyla onaylanması (Bilge) |
+| 2. Cuma–Salı talebi 3 iş günü | `POST /api/leave-requests` | `SubmitLeaveIntegrationTest.submitReturns201WithPendingRequestAndWritesFirstHistoryRow` (`workingDays = 3`); `WorkingDayCalculatorContractTest` | Bilge, Zehra | ✅ | |
+| 3. Aynı tarihe ikinci talep çakışır (409) | `SubmitLeaveHandler` (FR-17) | `SubmitLeaveIntegrationTest.overlappingRequestIsRejectedWith409`, `withdrawnRequestDoesNotBlockTheSameDates` | Bilge | ✅ | |
+| 4. Yönetici onaylar; bakiye düşer, hareket oluşur (T1) | `POST /api/leave-requests/{id}/approve` | `LeaveDecisionIntegrationTest.theManagerApprovesAndTheDaysAreDeductedInTheSameTransaction`; `LeaveDecisionEndpointIntegrationTest.managerApprovesOverHttp` | Bilge | ✅ | |
+| 5. Rollback gösterisi (T1, senaryo A) | `ApproveLeaveHandler` | `LeaveDecisionIntegrationTest.scenarioA_whenTheBalanceNoLongerCoversTheRequestTheApprovalIsRolledBack` | Bilge | ✅ | Canlı gösterimde DBeaver ile satır sayımı |
+| 6. Çalışan onay adresini çağırır → 403 | `@PreAuthorize` | `LeaveDecisionEndpointIntegrationTest.employeeRoleCannotApprove`; `RoleBasedAuthorizationIntegrationTest.roleWithoutPermissionIs403` | Bilge, Onur | ✅ | |
+| 7. İK-1 kendi talebini onaylayamaz; İK-2 onaylar (FR-24, BR-07) | `ApproverResolver` | `LeaveDecisionIntegrationTest.nobodyCanApproveTheirOwnRequest` (İK'nın kendi talebi); `ApproverResolverTest.hrRequestIsDecidedByAnotherHrEvenIfHrHasManager` | Bilge | ✅ | |
+| 8. İptal talebi kabul edilir; günler iade edilir, İK geçmişinde görünür (T2) | `/cancel-request`, `/cancel-request/approve`, `GET /api/leave-requests/history` | `LeaveCancellationControllerIntegrationTest.theEmployeeRequestsAndTheManagerApprovesTheCancellation`; `LeaveCancellationIntegrationTest.theManagerApprovesTheCancellationRequestAndTheDaysAreRefunded` (geçmiş satırları dahil) | Sude, Zehra | ✅ | |
 
 ### 5.4 Kalite gereksinimleri
 
 | Gereksinim | Test veya kanıt | Durum |
 |---|---|---|
 | NFR-01 Katmanlı mimari, her use case dörtlü | `UseCaseStructureTest`; `application` ve `domain`'de HTTP/Swagger importu yok | ✅ |
-| NFR-02 Sonar notları A, Quality Gate yeşil | Yerel SonarQube; README tarama tablosu | 🟡 Son tarama 29–30 Kasım |
-| NFR-03 Yeni kodda kapsam ≥ %80 | JaCoCo (`target/site/jacoco`), SonarQube; ilk taramada %89.7 | 🟡 Son tarama 29–30 Kasım |
+| NFR-02 Sonar notları A, Quality Gate yeşil | Yerel SonarQube (30.11.2026: Passed, açık sorun 0); README tarama tablosu | ✅ |
+| NFR-03 Yeni kodda kapsam ≥ %80 | JaCoCo (`target/site/jacoco`), SonarQube; 30.11.2026: yeni kod %98.4, tüm kod %97.4 | ✅ |
 | NFR-04 Gizli bilgi kodda yok | `JwtPropertiesTest.toStringHidesTheSecret`, `rejectsMissingOrShortSecretSoTheAppDoesNotStart`; `LoginHandlerTest.passwordIsNotPrintedInLogs` | ✅ |
 | NFR-05 Tek biçimde JSON hata, stack trace yok | `GlobalExceptionHandlerTest.unexpectedErrorHidesDetails`, `malformedJsonBecomes400InSameFormat`, `wrongHttpMethodBecomes405InSameFormat` | ✅ |
 | NFR-06 Gelen veri doğrulanır | `SpringMediatorTest.annotationErrorsStopRequestBeforeHandler`, `customValidatorErrorsStopRequestBeforeHandler`; her `XxxValidatorTest` | ✅ |
 | NFR-07 Listeler sayfalı (varsayılan 20) | `ListDepartmentsRequestTest.usesTheFirstPageOfTwentyWhenPagingIsNotGiven`, `EmployeeQueriesIntegrationTest.returnsTheRequestedPage`, `SearchLeaveHistoryValidatorTest.usesTheFirstPageOfTwentyWhenPagingIsNotGiven` | ✅ |
-| NFR-08 Aynı talep aynı anda iki kez onaylanamaz | `GlobalExceptionHandlerTest.optimisticLockConflictBecomes409`, `ConcurrentApprovalIntegrationTest.scenarioC_twoHrApproveTheSameRequestAtOnceAndOnlyOneWins` | ✅ |
+| NFR-08 Aynı talep aynı anda iki kez onaylanamaz | `ConcurrentApprovalIntegrationTest.scenarioC_twoHrApproveTheSameRequestAtOnceAndOnlyOneWins`; `GlobalExceptionHandlerTest.optimisticLockConflictBecomes409` | ✅ |
 | NFR-09 README ile 15 dakikada kurulum | Temiz bilgisayarda kurulum provası | ⬜ 29–30 Kasım (Sude) |
-| NFR-10 SLF4J, `System.out` yok | SonarQube kuralı | 🟡 Son tarama |
+| NFR-10 SLF4J, `System.out` yok | SonarQube kuralı; 30.11.2026: Maintainability 0 sorun | ✅ |
 
 ---
 
@@ -184,20 +184,20 @@ satırlar sayılarak işlemin tamamen geri alındığı doğrulanır.
 
 | Kod | İşlem | Hata nasıl oluşturulur | Doğrulanan | Test | Sahip | Durum |
 |---|---|---|---|---|---|---|
-| T1 | İzin onayı: durum, geçmiş, bakiye düşümü | Senaryo A ve B (aşağıda) | Talep PENDING; geçmiş ve hareket yok | `LeaveDecisionIntegrationTest.scenarioA_…`, `scenarioB_…` | Bilge | ✅ |
+| T1 | İzin onayı: durum, geçmiş, bakiye düşümü | Senaryo A ve B (aşağıda) | Talep PENDING; geçmiş ve hareket yok; bakiye aynı | `LeaveDecisionIntegrationTest.scenarioA_…`, `scenarioB_whenTheHistoryCannotBeWrittenNothingChanges` | Bilge | ✅ |
 | T2 | Onaylı iznin iptali (şirket adına) | `@MockitoSpyBean BalanceTransactionRepository.save` hata fırlatır | İzin APPROVED; geçmiş satırı ve iade hareketi yok; bakiye aynı | `LeaveCancellationIntegrationTest.aFailureInTheRefundRollsBackTheCancellation` | Sude | ✅ |
 | T2 | İptal talebinin kabulü | Aynı | İzin CANCEL_REQUESTED kalır; iade yok | `LeaveCancellationIntegrationTest.aFailureInTheRefundKeepsTheCancellationRequestOpen` | Sude | ✅ |
 | T3 | Yıllık hak ediş | `@MockitoSpyBean EntitlementPolicy` 3. çalışanda hata fırlatır | Hiçbir çalışana hak yazılmaz, çalıştırma kaydı yok; yıl yeniden çalıştırılabilir | `RunAnnualAccrualIntegrationTest.aFailureHalfwayRollsBackEverythingAndTheYearCanBeRunAgain` | Zehra | ✅ |
 | T4 | Çalışan ekleme ve ilk bakiyeler | Bakiye açma adımı hata verir | Çalışan da yok; e-posta yeniden kullanılabilir | `CreateEmployeeIntegrationTest.aFailureInTheBalanceStepRollsBackTheEmployee` | Sude | ✅ |
-| T5 | Süresi dolan iptal talepleri (talep başına ayrı transaction) | Taleplerden biri hata verir | Diğer talepler sonuçsuz olur, hatalı olan değişmez | — | Onur | ⬜ |
-| BR-16 | Geçmiş satırı ana transaction'la birlikte geri alınır | Dış transaction geri alınır | Geçmiş satırı yok | `LeaveHistoryServiceIntegrationTest.historyIsRolledBackWithTheSurroundingTransaction` | Zehra | ✅ |
+| T5 | Süresi dolan iptal talepleri (talep başına ayrı transaction) | Taleplerden biri hata verir | Diğer talepler sonuçsuz olur, hatalı olan değişmez | `ExpireCancellationRequestsIntegrationTest.failureInOneRequestRollsBackOnlyThatRequest`, `eachRequestCommitsInItsOwnTransaction` | Onur | ✅ |
+| BR-16 Her durum değişikliği aynı transaction'da geçmişe yazılır | `LeaveHistoryService` (`propagation = MANDATORY`) | `LeaveHistoryServiceIntegrationTest.historyIsRolledBackWithTheSurroundingTransaction`, `refusesToRunOutsideATransaction`; `LeaveDecisionIntegrationTest.scenarioB_whenTheHistoryCannotBeWrittenNothingChanges`; `SubmitLeaveIntegrationTest.submitReturns201WithPendingRequestAndWritesFirstHistoryRow` | Zehra, Bilge | ✅ | |
 
 **Planlanan gerçek rollback senaryoları** (plan bölüm 8.2):
 
 | Senaryo | Nasıl oluşur | Beklenen | Test | Durum |
 |---|---|---|---|---|
 | A. Onayda bakiye yetmiyor | Bakiye 5 gün; 3'er günlük iki talep açılır (ikisi de açılışta geçer). Biri onaylanınca kalan 2 olur; ikincisi onaylanınca bakiye adımı hata verir | 422; ikinci talep PENDING, eklenen geçmiş satırı geri alınmış, bakiye 2 | `LeaveDecisionIntegrationTest.scenarioA_whenTheBalanceNoLongerCoversTheRequestTheApprovalIsRolledBack`; canlı demo 5 | ✅ |
-| B. Geçmiş yazılamıyor | `@MockitoSpyBean LeaveRequestHistoryRepository.saveAndFlush` hata fırlatır | Durum, bakiye ve hareket tablosu baştaki gibi | `LeaveDecisionIntegrationTest.scenarioB_whenTheHistoryCannotBeWrittenNothingChanges` | ✅ |
+| B. Geçmiş yazılamıyor | Geçmiş kaydı hata verir | Durum, bakiye ve hareket tablosu baştaki gibi | `LeaveDecisionIntegrationTest.scenarioB_whenTheHistoryCannotBeWrittenNothingChanges` | ✅ |
 | C. Eşzamanlı onay | İki İK aynı talebi aynı anda onaylar (iki thread) | İlki başarılı, ikincisi 409; bakiye bir kez düşer | `ConcurrentApprovalIntegrationTest.scenarioC_twoHrApproveTheSameRequestAtOnceAndOnlyOneWins` | ✅ |
 | D. Veritabanı son savunma hattı | Handler kontrolü atlatılmış gibi `used_days > entitled_days` yazılmaya çalışılır | CHECK ihlali, transaction tamamen geri alınır | Kalıcılık testi (Zehra) | ⬜ |
 
@@ -226,12 +226,13 @@ bölüm 5.3'teki sırayla aynıdır. Her adımda bakılacaklar:
 
 ---
 
-## 8. Durum özeti (28 Kasım 2026)
+## 8. Durum özeti (30 Kasım 2026, teslim)
 
-- **Toplam:** 507 test (`./mvnw verify`, `dev`); hepsi geçiyor.
-- **İlk Sonar taraması (20 Kasım):** kapsam %89.7, Quality Gate geçti.
-- **Bekleyenler:** Talep ve onay akışının testleri (Bilge: BR-04, BR-05, BR-06 sınırı, T1 ve
-  rollback senaryoları A–C, demo 2–7), iptal uyarısı ve gece görevi (Onur: BR-18, T5), veritabanı
-  son savunma hattı (Zehra: senaryo D), resmi tatiller (Sude, bonus: BR-02).
-- Bu doküman, bekleyen satırlar birleştikçe aynı PR'ın son commit'inde güncellenir: 🟡/⬜ yerine
-  ✅ ve test adı yazılır.
+- **Son Sonar taraması (`dev` / `964846a`):** Quality Gate Passed; kapsam yeni kodda %98.4, tüm
+  kodda %97.4; tekrar %0.0; Reliability, Security ve Maintainability'de açık sorun 0 (CSRF uyarısı
+  gerekçesiyle kabul edildi, README "SonarQube Analysis").
+- **Matris:** 18 iş kuralının 17'si, 9 rol senaryosunun ve 8 demo adımının hepsi otomatik testle
+  doğrulanıyor; T1–T5 rollback testleri ve rollback senaryoları A, B, C var.
+- **Açık kalanlar:** BR-02 resmi tatiller (bonus, uygulanmadı), rollback senaryosu D (veritabanı
+  CHECK kısıtının ayrı testi; kısıt şemada var, Handler ve entity kontrolleri testli), NFR-09
+  temiz kurulum provası.
