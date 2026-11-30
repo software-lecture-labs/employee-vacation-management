@@ -40,3 +40,7 @@ out/
 # İşletim sistemi
 .DS_Store
 Thumbs.db
+
+# Yerel SonarQube taramasının önbelleği (NFR-02)
+.sonar/
+.scannerwork/
