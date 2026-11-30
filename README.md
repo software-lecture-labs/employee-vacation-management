@@ -248,12 +248,21 @@ tamamı incelenmiş; ayrıca tüm kodda Reliability, Security ve Maintainability
 | Tarih | Dal / commit | Bug | Zafiyet | Kod kokusu | Kapsam | Tekrar | Notlar (R / S / M) | Quality Gate |
 |---|---|---|---|---|---|---|---|---|
 | 20.11.2026 | `dev` / `12cf0b0` | 2 | 0 | 0 | %89.7 | %0.0 | D / A / A | Passed |
+| 30.11.2026 | `dev` / `964846a` | 0 | 0 (+1 kabul) | 0 | %97.4 (yeni kod %98.4) | %0.0 | A / A / A | Passed |
 
 İlk taramada (temel çizgi, 2.258 satır kod) Reliability notu D çıktı. Nedeni
 `WeekdayWorkingDayCalculator` içindeki tek satır: `DayOfWeek` karşılaştırması `!=` ile yapılmış
 (kural `java:S8696`; Sonar aynı satırı iki kez sayıyor). Enum için `!=` doğrudur, ama
 satırın `switch` ile yeniden yazılmasıyla uyarı kapanacak. Ekran görüntüsü:
 [`docs/sonar/sonar-2026-11-20.png`](docs/sonar/sonar-2026-11-20.png).
+
+Son taramada (teslim, 6.8k satır kod) Reliability ve Maintainability'de sorun kalmadı; ilk
+taramadaki iki uyarı `switch` ile kapandı. Tek uyarı `SecurityConfig`'te CSRF korumasının
+kapatılmasıydı (kural `java:S4502`). Gerekçesiyle **kabul edildi**: API durumsuz (STATELESS),
+kimlik doğrulama yalnızca `Authorization: Bearer` başlığıyla yapılıyor; çerez veya oturum
+kullanılmadığı için CSRF saldırısı uygulanamaz, CSRF açılırsa token'lı POST istekleri 403 alır.
+Kabulden sonra açık sorun 0, Quality Gate Passed. Ekran görüntüsü:
+[`docs/sonar/sonar-2026-11-30.png`](docs/sonar/sonar-2026-11-30.png).
 
 ## Teknik Kararlar
 
