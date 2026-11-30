@@ -6,7 +6,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 - ⬜ henüz karşılanmadı · ✅ karşılandı (kod `dev`'e birleşti, testi var, Swagger'da çalışıyor)
 - Bir satır yalnızca onu karşılayan PR birleştiğinde, o PR'ın son commit'inde ✅ yapılır ve PR numarası yazılır.
 
-**Özet:** Zorunlu FR 29 / 34 · Bonus FR 1 / 4 · İş kuralı 15 / 18 · Kalite gereksinimi 2 / 11
+**Özet:** Zorunlu FR 29 / 34 · Bonus FR 1 / 4 · İş kuralı 15 / 18 · Kalite gereksinimi 8 / 11
 
 ---
 
@@ -30,7 +30,7 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 | ✅ | FR-07 | Çalışan güncelleme | `PUT /api/employees/{id}` | `UpdateEmployee` | Sude | #120 |
 | ✅ | FR-08 | Çalışanı pasife alma | `POST /api/employees/{id}/deactivate` | `DeactivateEmployee` | Sude | #120 |
 | ✅ | FR-09 | Çalışan listesi (sayfalı, filtreli) ve detayı | `GET /api/employees`, `GET /api/employees/{id}` | `ListEmployees`, `GetEmployee` | Sude | #118 |
-| ✅ | FR-10 | Departman ekleme, güncelleme, listeleme | `GET`, `POST /api/departments`, `PUT /api/departments/{id}` | `ListDepartments`, `CreateDepartment`, `UpdateDepartment` | Sude || #101, #117 |
+| ✅ | FR-10 | Departman ekleme, güncelleme, listeleme | `GET`, `POST /api/departments`, `PUT /api/departments/{id}` | `ListDepartments`, `CreateDepartment`, `UpdateDepartment` | Sude | #101, #117 |
 
 ### 1.3 İzin türleri ve bakiye
 
@@ -116,16 +116,16 @@ Bu dosya, analiz dokümanındaki bütün gereksinimlerin projede nerede karşıl
 
 | Durum | Kod | Gereksinim | Kanıt | Sorumlu | PR |
 |---|---|---|---|---|---|
-| ⬜ | NFR-01 | Katmanlı mimari: Controller'da iş kuralı yok, her use case Request / Response / Handler / Validator | `ARCHITECTURE.md`, kod incelemesi | Herkes | |
-| ⬜ | NFR-02 | Statik analizde Reliability, Security, Maintainability notları A; Quality Gate yeşil | Yerel SonarQube panosu, README'deki tarama tablosu | Sude | |
-| ⬜ | NFR-03 | Yeni kodda test kapsamı en az %80 | JaCoCo raporu, SonarQube | Herkes | |
+| ✅ | NFR-01 | Katmanlı mimari: Controller'da iş kuralı yok, her use case Request / Response / Handler / Validator | `ARCHITECTURE.md`, `UseCaseStructureTest` (32 use case, istisna yok) | Herkes | #126, #142 |
+| ✅ | NFR-02 | Statik analizde Reliability, Security, Maintainability notları A; Quality Gate yeşil | Yerel SonarQube panosu, README'deki tarama tablosu (30.11.2026: Passed, açık sorun 0) | Sude | #102, #142 |
+| ✅ | NFR-03 | Yeni kodda test kapsamı en az %80 | JaCoCo raporu, SonarQube (30.11.2026: yeni kod %98.4, tüm kod %97.4) | Herkes | #142 |
 | ⬜ | NFR-04 | Gizli bilgiler koda yazılmaz, ortam değişkeninden okunur | `.env.example`, Sonar'da "hard-coded password" uyarısı yok | Onur | |
 | ✅ | NFR-05 | Tüm hatalar tek biçimde JSON döner; stack trace gösterilmez | `GlobalExceptionHandler` | Bilge | #93 |
-| ⬜ | NFR-06 | Gelen veriler doğrulanır | Bean Validation + `XxxValidator` sınıfları ve testleri | Herkes | |
-| ⬜ | NFR-07 | Liste dönen adresler sayfalı (varsayılan 20 kayıt) | `PageResponse<T>`, Swagger | Herkes | |
+| ✅ | NFR-06 | Gelen veriler doğrulanır | Bean Validation + `XxxValidator` sınıfları ve testleri; `SpringMediatorTest` | Herkes | #142 |
+| ✅ | NFR-07 | Liste dönen adresler sayfalı (varsayılan 20 kayıt) | `PageResponse<T>`, Swagger; listeleme testlerinde varsayılan sayfa ve 100 sınırı | Herkes | #142 |
 | ✅ | NFR-08 | Aynı talep aynı anda iki kez onaylanamaz (iyimser kilit) | `@Version`, eşzamanlı onay entegrasyon testi | Bilge | #138 |
 | ⬜ | NFR-09 | Proje yeni bir bilgisayarda README adımlarıyla 15 dakikada açılır | Temiz kurulum provası | Sude | |
-| ⬜ | NFR-10 | Önemli işlemler SLF4J ile loglanır; `System.out.println` yok | Sonar'da uyarı yok | Herkes | |
+| ✅ | NFR-10 | Önemli işlemler SLF4J ile loglanır; `System.out.println` yok | Sonar'da uyarı yok (30.11.2026: Maintainability 0 sorun) | Herkes | #142 |
 | ⬜ | NFR-11 | Kod isimleri İngilizce; README, hata mesajları ve sunum Türkçe | Kod incelemesi | Herkes | |
 
 > NFR-02 ve NFR-03 analiz dokümanında SonarCloud olarak yazılmıştı; hocanın isteğiyle analiz yerel Docker'daki SonarQube ile yapılır.
