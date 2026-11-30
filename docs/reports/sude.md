@@ -305,3 +305,23 @@ Controller yalnızca çeviri yapar, her işlem dört dosyalık bir use case'tir 
 Teslimde Quality Gate yeşil, kapsam %97 ve açık sorun yok; tek uyarıyı kapatmak yerine neden güvenli olduğunu yazarak kabul ettik.
 **Açık kalanlar:**
 - NFR-09 temiz kurulum provası; BR-02/FR-38 resmi tatiller (bonus) uygulanmadı.
+
+## 30 Kasım 2026 — docs(deploy): temiz kurulum provası
+**İlgili gereksinimler:** NFR-09
+**Use case(ler):** yok (prova ve doküman)
+**Ne yaptım:**
+- Projenin ayrı bir kopyasında (`~/kurulum-provasi`, `dev` / `454ba13`) README'deki gömülü Tomcat yolunu baştan sona uyguladım: derleme 10 saniye, açılış birkaç saniye; `/actuator/health` `UP`, Swagger açık, demo İK ile giriş 200.
+- Sonuçları `DEPLOYMENT.md` bölüm 6'ya, yakalanan hataları bölüm 4'teki sorun giderme tablosuna, kısa özeti README'ye yazdım; NFR-09 ✅.
+**Neden böyle yaptım (tasarım kararları):**
+- Provayı geliştirdiğim klasörde değil ayrı bir kopyada yaptım ki derlenmiş dosyalar ve önbellekler sonucu etkilemesin.
+- Hataları "bizde oldu, düzelttik" diye geçmek yerine belirti → neden → çözüm biçiminde dokümana ekledim; ilk kez kuran herkes aynı mesajları görecek.
+**Testler:**
+- Elle prova: health, Swagger, `POST /api/auth/login`.
+**Karşılaştığım sorun ve çözümü:**
+- Uygulama üç kez açılmadı, üçünde de sebep `.env`'di: `DB_URL` yer tutucusu (`<pooler-host>`), adreste eksik `:5432/postgres`, yanlış `DB_PASSWORD`; ardından boş `JWT_SECRET`. Testler Testcontainers kullandığı için bunlar haftalardır fark edilmemişti. Değerleri Zehra'dan özelden alıp, `JWT_SECRET`'ı `openssl rand -base64 48` ile üreterek çözdüm.
+- Git Bash'te kopyalamak için Ctrl + C'ye basınca uygulama kapandı; dokümana not ettim.
+- Ortak Supabase veritabanı boştu, demo verisi prova sırasında yüklendi; ekibe haber verdim.
+**Sunumda anlatacağım tek cümle:**
+Kurulum provası 5 dakikanın altında bitti; asıl kazancı, ilk kez kuran birinin karşılaşacağı üç `.env` hatasını bizden önce yakalaması oldu.
+**Açık kalanlar:**
+- Yok (bonus resmi tatiller uygulanmadı).
