@@ -121,7 +121,7 @@ Ayrıntılı adımlar, profiller, Payara Micro ve sorun giderme: [docs/DEPLOYMEN
 ```bash
 git clone https://github.com/software-lecture-labs/employee-vacation-management.git
 cd employee-vacation-management
-copy .env.example .env          # macOS / Linux: cp .env.example .env
+copy .env.example .env          # Git Bash, macOS / Linux: cp .env.example .env
 ```
 
 `.env`'de doldurulacaklar: Supabase bağlantısı (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`; özel mesajla
@@ -134,8 +134,12 @@ alınır), `JWT_SECRET` (en az 32 bayt: `openssl rand -base64 48`), demo için `
 | Docker (internetsiz) | `SPRING_PROFILES_ACTIVE=local` ile `docker compose --profile app --profile local-db up -d --build` | http://localhost:8080/swagger-ui.html |
 | Payara Micro (bonus) | `java -jar payara-micro.jar --deploy target/employee-vacation-management.war --port 8081` | http://localhost:8081/employee-vacation-management/swagger-ui.html |
 
-Uygulamanın ayakta olduğu: `GET /actuator/health` → `{"status":"UP"}`. Swagger'da `POST /api/auth/login`
+Uygulamanın ayakta olduğu: `GET /actuator/health` → `{"status":"UP"}`. Git Bash'te `mvnw.cmd` yerine `./mvnw` yazılır. Swagger'da `POST /api/auth/login`
 ile giriş yapıp cevaptaki `accessToken`'ı **Authorize** düğmesine yapıştırın.
+
+**Kurulum provası (30.11.2026):** Temiz bir klasörde bu adımlarla derleme ve açılış 5 dakikanın altında
+tamamlandı (NFR-09). Açılmazsa en sık sebep `.env`'deki eksik bir değerdir; belirtiler ve çözümleri:
+[DEPLOYMENT.md, bölüm 4 ve 6](docs/DEPLOYMENT.md#4-sorun-giderme).
 
 ## Demo Kullanıcıları
 

@@ -172,7 +172,7 @@ README, "Demo Kullanıcıları".
 | NFR-06 Gelen veri doğrulanır | `SpringMediatorTest.annotationErrorsStopRequestBeforeHandler`, `customValidatorErrorsStopRequestBeforeHandler`; her `XxxValidatorTest` | ✅ |
 | NFR-07 Listeler sayfalı (varsayılan 20) | `ListDepartmentsRequestTest.usesTheFirstPageOfTwentyWhenPagingIsNotGiven`, `EmployeeQueriesIntegrationTest.returnsTheRequestedPage`, `SearchLeaveHistoryValidatorTest.usesTheFirstPageOfTwentyWhenPagingIsNotGiven` | ✅ |
 | NFR-08 Aynı talep aynı anda iki kez onaylanamaz | `ConcurrentApprovalIntegrationTest.scenarioC_twoHrApproveTheSameRequestAtOnceAndOnlyOneWins`; `GlobalExceptionHandlerTest.optimisticLockConflictBecomes409` | ✅ |
-| NFR-09 README ile 15 dakikada kurulum | Temiz bilgisayarda kurulum provası | ⬜ 29–30 Kasım (Sude) |
+| NFR-09 README ile 15 dakikada kurulum | Temiz klasörde kurulum provası, `DEPLOYMENT.md` bölüm 6: derleme ve açılış 5 dakikanın altında | ✅ |
 | NFR-10 SLF4J, `System.out` yok | SonarQube kuralı; 30.11.2026: Maintainability 0 sorun | ✅ |
 
 ---
@@ -234,5 +234,6 @@ bölüm 5.3'teki sırayla aynıdır. Her adımda bakılacaklar:
 - **Matris:** 18 iş kuralının 17'si, 9 rol senaryosunun ve 8 demo adımının hepsi otomatik testle
   doğrulanıyor; T1–T5 rollback testleri ve rollback senaryoları A, B, C var.
 - **Açık kalanlar:** BR-02 resmi tatiller (bonus, uygulanmadı), rollback senaryosu D (veritabanı
-  CHECK kısıtının ayrı testi; kısıt şemada var, Handler ve entity kontrolleri testli), NFR-09
-  temiz kurulum provası.
+  CHECK kısıtının ayrı testi; kısıt şemada var, Handler ve entity kontrolleri testli).
+- **Kurulum provası (NFR-09):** 30 Kasım'da yapıldı, 5 dakikanın altında; bulgular `DEPLOYMENT.md`
+  bölüm 4 ve 6'da.

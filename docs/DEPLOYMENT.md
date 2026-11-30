@@ -34,8 +34,8 @@ Gizli değerler koda ve repoya yazılmaz (NFR-04). Proje kökünde `.env` dosyas
 (`spring.config.import`) ve Docker Compose bu dosyayı kendiliğinden okur. `.env` `.gitignore`'dadır.
 
 ```bash
-copy .env.example .env      # Windows (cmd)
-cp .env.example .env        # macOS / Linux
+copy .env.example .env      # Windows (cmd, PowerShell)
+cp .env.example .env        # Git Bash, macOS / Linux
 ```
 
 | Değişken | Zorunlu | Açıklama |
@@ -170,10 +170,14 @@ verilmemesi (uygulama açılmaz, logda nedeni yazar).
 | Supabase'e bağlanamıyor | IPv6 doğrudan adres kullanılmış veya `sslmode` eksik | Session pooler (5432) adresi, sonunda `?sslmode=require` |
 | `docker compose` "port is already allocated" | 8080 veya 5433 kullanımda | Diğer uygulamayı kapatın ya da `docker-compose.yml`'de dış portu değiştirin |
 | Login 401 `INVALID_CREDENTIALS` | Yanlış şifre, pasif kullanıcı ya da demo verisi yüklenmedi | `DEMO_PASSWORD` dolu mu, profil `dev`/`local` mı |
+| `UnknownHostException: <pooler-host>` | `DB_URL` hâlâ `.env.example`'daki yer tutucuyla duruyor | Supabase → **Connect** → **Direct** → Type **JDBC**, Method **Session pooler**; host'u adrese yazın |
+| `JDBC URL must contain a / at the end of the host or port` | `DB_URL`'de host'tan sonraki `:5432/postgres` eksik | `jdbc:postgresql://<host>:5432/postgres?sslmode=require` |
+| `password authentication failed for user "postgres"` | `DB_PASSWORD` veya `DB_USERNAME` yanlış (kullanıcı adı `postgres.<proje-ref>` olmalı) | Değerleri veritabanı sorumlusundan özelden alın; Supabase'de şifreyi sıfırlamayın (herkesin bağlantısı kopar) |
+| Uygulama açıldıktan sonra `Commencing graceful shutdown` ile kapanıyor | Git Bash'te kopyalamak için **Ctrl + C**'ye basıldı (uygulamayı durdurur) | Kopyalamak için seçip sağ tık → Copy veya **Ctrl + Insert** |
 
 ## 5. Sunum öncesi kontrol listesi (plan 12.5)
 
-- [ ] Temiz bir bilgisayarda README adımlarıyla proje 15 dakikada ayakta (NFR-09)
+- [x] Temiz bir bilgisayarda README adımlarıyla proje 15 dakikada ayakta (NFR-09; bölüm 6)
 - [ ] Demo verisi yükleniyor; üç rolle ve iki İK ile giriş yapılabiliyor
 - [ ] Swagger tüm adresleri gösteriyor, "Authorize" ile token girilebiliyor
 - [ ] `GET /actuator/health` → `UP`
@@ -181,3 +185,26 @@ verilmemesi (uygulama açılmaz, logda nedeni yazar).
 - [ ] Supabase'e erişilemezse `local` profiliyle Docker'daki yerel veritabanında çalışıyor (imajlar önceden indirildi)
 - [ ] SonarQube panosu ve son tarama ekran görüntüsü hazır
 - [ ] Demonun ekran kaydı yedek olarak hazır
+
+## 6. Kurulum provası (NFR-09)
+
+**30 Kasım 2026, Sude.** Windows, Git Bash, JDK 21.0.13, Docker Desktop. Proje, geliştirme klasöründen ayrı bir kopyada
+(`~/kurulum-provasi`), `dev` dalının son halinde (`454ba13`) README'deki gömülü Tomcat yoluyla açıldı.
+
+| Adım | Komut | Sonuç | Süre |
+|---|---|---|---|
+| İndirme | `git clone … kurulum-provasi`, `git switch dev` | Tamam | < 1 dk |
+| `.env` | `.env.example` kopyası, değerler özelden | İlk denemede eksik değerler (aşağıda) | — |
+| Derleme | `./mvnw clean package -DskipTests` | BUILD SUCCESS | 10 sn |
+| Çalıştırma | `java -jar target/employee-vacation-management.war --spring.profiles.active=dev` | Supabase'e bağlandı; tablo boş olduğu için demo verisi yüklendi (3 departman, 10 çalışan, 2026 bakiyeleri) | ~5 sn |
+| Kontrol | `GET /actuator/health`, Swagger UI, `POST /api/auth/login` (demo İK) | `UP`, Swagger açık, `accessToken` döndü | 1–2 dk |
+
+**Sonuç:** `.env` değerleri doğruyken indirme, derleme, açılış ve kontrol **5 dakikanın altında**
+tamamlanıyor; NFR-09'daki 15 dakika sınırı karşılanıyor.
+
+**Provanın yakaladıkları:** Uygulama üç kez açılmadı; üçünde de sebep koddaki değil `.env`'deki bir
+eksikti ve hata mesajı sebebi doğrudan gösterdi: `DB_URL` yer tutucusu (`<pooler-host>`), adreste
+eksik `:5432/postgres`, yanlış `DB_PASSWORD`; ayrıca boş `JWT_SECRET` (uygulama bilerek açılmadı,
+NFR-04). Hepsi bölüm 4'teki sorun giderme tablosuna eklendi. Testler Supabase'e bağlanmadığı için bu
+eksikler test sırasında görünmüyor; ilk kez çalıştıran herkes `.env`'i bölüm 2'deki tabloya göre
+kontrol etmeli.
