@@ -48,6 +48,7 @@ flowchart TB
         repo["Spring Data repository'leri"]
         sec["JWT güvenliği<br/>(SecurityConfig, JwtTokenService, JwtCurrentUserProvider)"]
         cfg["ClockConfig · OpenApiConfig · DataSeeder"]
+        job["CancellationExpiryJob<br/>(her gece 00:05)"]
     end
     db[("PostgreSQL<br/>şema leave_mgmt")]
 
@@ -63,11 +64,12 @@ flowchart TB
     service --> repo
     uc --> repo
     sec -. uygular .-> ports
+    job -->|"mediator.send"| med
     repo --> db
     exc -. yakalanır .-> advice
 ```
 
-**Sayılarla (28 Kasım):** 23 use case, 7 Controller, 9 entity, 9 repository, 3 SQL scripti.
+**Sayılarla (30 Kasım):** 32 use case, 8 Controller, 9 entity, 9 repository, 3 SQL scripti.
 
 ---
 
@@ -106,6 +108,8 @@ com.dogus.vacation
     ├── security                 SecurityConfig, JwtTokenService, JwtCurrentUserProvider,
     │                            401/403 yazıcıları
     ├── config                   ClockConfig (K5), JpaAuditingConfig, OpenApiConfig
+    ├── scheduler                CancellationExpiryJob: her gece 00:05'te süresi dolan iptal
+    │                            taleplerini mediator üzerinden sonuçsuz yapar (T5)
     └── seed                     DataSeeder (yalnızca dev ve local profili)
 ```
 
