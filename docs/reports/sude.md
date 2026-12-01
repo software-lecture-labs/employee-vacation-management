@@ -325,3 +325,40 @@ Teslimde Quality Gate yeşil, kapsam %97 ve açık sorun yok; tek uyarıyı kapa
 Kurulum provası 5 dakikanın altında bitti; asıl kazancı, ilk kez kuran birinin karşılaşacağı üç `.env` hatasını bizden önce yakalaması oldu.
 **Açık kalanlar:**
 - Yok (bonus resmi tatiller uygulanmadı).
+
+## 1 Aralık 2026 — docs(readme): SOLID bölümü ve SOLID turu (Bilge'nin modülü)
+**İlgili gereksinimler:** Ders kriteri 4 (SOLID), NFR-01
+**Use case(ler):** yok (doküman ve kod incelemesi)
+**Ne yaptım:**
+- README'deki boş "SOLID Uygulaması" bölümünü doldurdum: beş ilke için projedeki karşılık, somut sınıf ve nasıl görüleceği (test veya PR).
+- Planın SOLID turu gereği Bilge'nin modülünü inceledim: `SubmitLeaveHandler`, `ApproveLeaveHandler`, `RejectLeaveHandler`, `WithdrawLeaveHandler`, `GetPendingApprovalsHandler`, `GetMyLeavesHandler`, `GetLeaveDetailHandler`, `LeaveRequestController`, `CancellationUrgencyPolicy`, `LeaveRequestRepository`. Bilge'nin dosyalarında değişiklik yapmadım.
+
+**SOLID turu (Bilge'nin modülü):**
+
+| İlke | Sonuç | Örnek |
+|---|---|---|
+| S | Uygun | Onay, red, geri çekme ayrı Handler'lar; karar yetkisi `ApproverResolver`'da, bakiye `LeaveBalanceService`'te, acil kuralı `CancellationUrgencyPolicy`'de |
+| O | Uygun | Yedi use case eklenirken `SpringMediator`'a ve başka modüllerin Handler'larına dokunulmadı |
+| L | Uygun | `SubmitLeaveHandler` `WorkingDayCalculator` arayüzünü kullanıyor; sözleşme testinden geçen her uygulama yerine konabilir |
+| I | Uygun | `LeaveRequestController`'ın tek bağımlılığı `Mediator`; Handler'lar yalnızca ihtiyaç duydukları servisleri alıyor (`WithdrawLeaveHandler` 3 bağımlılık) |
+| D | Uygun | Handler'lar `CurrentUserProvider` ve `Clock`'a bağlı; "bugün" ve "isteği yapan kim" testte sabitlenebiliyor |
+
+Beş ilkede de engelleyici bir sorun yok. Dört küçük öneri çıktı (karar Bilge'de):
+1. **Tekrar eden arama:** Onay, red, geri çekme ve detay Handler'ları talebi `findById(...).orElseThrow(LEAVE_REQUEST_NOT_FOUND)` ile ayrı ayrı arıyor. İptal modülündeki `LeaveRequestFinder` ortak bir pakete taşınıp dördünde kullanılabilir.
+2. **"Gün tutan durumlar":** `SubmitLeaveHandler.ACTIVE_STATUSES` (PENDING, APPROVED, CANCEL_REQUESTED, CANCEL_REQUEST_EXPIRED) bir alan bilgisi. `LeaveRequestStatus`'a bir metot (`holdsDays()` gibi) olarak taşınırsa yeni bir durum eklendiğinde tek yer değişir (O).
+3. **Onaylayıcı kuralı iki yerde:** BR-07 hem `ApproverResolver`'da (Java) hem `findDecidableBy` sorgusunda (JPQL) var. Sayfalamanın doğru çalışması için bilinçli bir seçim ve `PendingApprovalsIntegrationTest` iki tarafı birlikte doğruluyor; kural değişirse ikisinin birlikte değişmesi gerektiği iki sınıfın açıklamasında da yazılabilir.
+4. **`SubmitLeaveHandler`'ın boyu:** Yıllık sınır (BR-04) ve 30 iş günü (BR-06) kontrolleri Handler'ın içinde. `HrMinimumRule` gibi ayrı bir kural sınıfına (`AnnualLeaveLimitRule`) alınırsa Handler yalnızca akışı anlatır; şimdiki hali de okunur ve testli.
+
+Bu notları Bilge'ye mesajla ilettim.
+
+**Neden böyle yaptım (tasarım kararları):**
+- SOLID tablosunu README'de proje geneli için, modül incelemesini kişisel raporda tuttum; Zehra'nın Onur'un modülü için kullandığı biçimin aynısı.
+- Başka birinin koduna dokunmadım; bulgular dosya sahibinde karar verilecek öneriler olarak yazıldı.
+**Testler:**
+- Kod ve test değişikliği yok. README'deki sınıf adları kaynak koddakilerle karşılaştırıldı.
+**Karşılaştığım sorun ve çözümü:**
+- Yok.
+**Sunumda anlatacağım tek cümle:**
+Her SOLID ilkesinin projede açılıp gösterilebilecek bir sınıfı var; Liskov'u ise sözleşme testi kanıtlıyor: iş günü hesaplayan her sınıf aynı testlerden geçmek zorunda.
+**Açık kalanlar:**
+- Yok.
