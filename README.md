@@ -215,7 +215,20 @@ Her iş kuralının, rol senaryosunun ve demo adımının hangi testle doğrulan
 
 ## SOLID Uygulaması
 
-_Her ilke için projedeki somut örnek._
+| İlke | Projedeki karşılığı | Somut sınıf | Nasıl görülür |
+|---|---|---|---|
+| **S** Tek sorumluluk | Her use case tek bir işlemi yapar; ortak kurallar kendi sınıflarındadır | `ApproveLeaveHandler` yalnızca onay; kimin karar verebileceği `ApproverResolver`'da (onay, red, iptal ve detay aynı sınıfı kullanır); bakiye `LeaveBalanceService`'te, durum geçmişi `LeaveHistoryService`'te; "son iki İK" kuralı `HrMinimumRule`'da | "Red kuralı değişirse hangi dosya değişir?" → yalnızca `RejectLeaveHandler` / `RejectLeaveValidator` |
+| **O** Açık/kapalı | Yeni işlem = yeni dört dosya (Request, Validator, Handler, Response); `SpringMediator` Handler'ları açılışta kendisi bulur | İzin iptali akışı (5 use case) eklenirken `SpringMediator`'a ve mevcut Handler'ların hiçbirine dokunulmadı | `UseCaseStructureTest`; iptal PR'ının (#122) dosya listesi |
+| **L** Yerine geçebilme | Bir arayüzün her uygulaması aynı sözleşmeye uyar | `WorkingDayCalculator` → `WeekdayWorkingDayCalculator`; tatilli bir sürüm aynı arayüzü uygular | Soyut `WorkingDayCalculatorContractTest`: her uygulama aynı testlerden geçmek zorunda |
+| **I** Arayüz ayrımı | Küçük, tek amaçlı arayüzler | `RequestHandler` ve `RequestValidator` tek metotlu; `AccessTokenIssuer` tek metotlu; Controller'ların tek bağımlılığı `Mediator` | `LeaveRequestController`: 7 uç nokta, tek alan (`mediator`) |
+| **D** Bağımlılığın tersine çevrilmesi | Uygulama katmanı ihtiyacı arayüzle tanımlar, uygulaması başka yerde | Handler'lar `CurrentUserProvider` (JWT uygulaması `infrastructure.security`'de; Handler JWT'yi bilmez), `Clock` (`ClockConfig`), `WorkingDayCalculator` ve `EntitlementPolicy` arayüzlerine bağlı | Testlerde sahte `CurrentUserProvider` (`@MockitoBean`) ve sabit `Clock` verilir |
+
+Katmanların ve bağımlılık yönünün ayrıntısı: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md);
+kararların gerekçeleri: [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md).
+
+**Çapraz SOLID turu:** Her modülü başka bir ekip üyesi beş ilkeye göre inceledi; bulgular kişisel
+raporlardadır (Onur'un modülü → `docs/reports/zehra.md`, Bilge'nin modülü → `docs/reports/sude.md`).
+İncelemeler kodu değiştirmedi; öneriler dosya sahibine iletildi.
 
 ## SonarQube Analysis
 
