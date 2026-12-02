@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.ApiResponse;
 import com.dogus.vacation.apitest.support.ApiTestSettings;
 import com.dogus.vacation.apitest.support.QaData;
@@ -23,7 +24,8 @@ class GeneralApiIT extends ApiTestBase {
     private static final Set<String> ERROR_FIELDS = Set.of("timestamp", "status", "code", "message", "path", "fieldErrors");
 
     @Test
-    @Scenario(id = "GEN-01", name = "Bütün hatalar aynı JSON biçimindedir (NFR-05)",
+    @Scenario(id = "GEN-01", category = Category.GENERAL, rule = "NFR-05",
+            name = "Bütün hatalar aynı JSON biçimindedir (NFR-05)",
             purpose = "400, 401, 403, 404 ve 409 cevaplarının aynı altı alanı taşıdığını ve stack trace içermediğini doğrulamak.",
             preconditions = "Yıllık QA fikstürü Çalışan A ve QA İK. Hatalar veri oluşturmayan isteklerle üretilir "
                     + "(boş talep gövdesi, token'sız istek, yetkisiz adres, olmayan id, kayıtlı QA departman adı).",

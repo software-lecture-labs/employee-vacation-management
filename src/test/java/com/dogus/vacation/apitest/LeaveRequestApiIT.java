@@ -6,6 +6,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.ApiResponse;
 import com.dogus.vacation.apitest.support.Dates;
 import com.dogus.vacation.apitest.support.Leaves;
@@ -25,7 +26,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     private static final String LEAVES = "/api/leave-requests";
 
     @Test
-    @Scenario(id = "LR-01", name = "Cuma–Salı yıllık izin talebi 3 iş günüdür",
+    @Scenario(id = "LR-01", category = Category.LEAVE_REQUEST, rule = "FR-14, FR-15, BR-01, BR-16",
+            name = "Cuma–Salı yıllık izin talebi 3 iş günüdür",
             purpose = "FR-14, BR-01: talebin açıldığını, hafta sonunun sayılmadığını ve geçmişe ilk satırın yazıldığını doğrulamak.",
             preconditions = "Koşunun LR şeridi çalışanı (yıllık 14 gün); imleçteki ilk Cuma–Salı aralığı (bu yıl içinde).",
             endpoint = "POST /api/leave-requests",
@@ -53,7 +55,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-02", name = "Geçmiş tarihe talep açılamaz",
+    @Scenario(id = "LR-02", category = Category.LEAVE_REQUEST, rule = "BR-06",
+            name = "Geçmiş tarihe talep açılamaz",
             purpose = "BR-06: başlangıcı bugünden önce olan talebin doğrulamada reddedildiğini doğrulamak.",
             preconditions = "Koşunun LR şeridi çalışanı. Talep oluşmaması beklenir.",
             endpoint = "POST /api/leave-requests",
@@ -71,7 +74,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-06", name = "Çakışan ikinci talep açılamaz",
+    @Scenario(id = "LR-06", category = Category.LEAVE_REQUEST, rule = "FR-17",
+            name = "Çakışan ikinci talep açılamaz",
             purpose = "FR-17: aynı çalışanın bekleyen bir talebiyle kesişen ikinci talebin reddedildiğini doğrulamak.",
             preconditions = "LR şeridi çalışanının bekleyen 1 iş günlük talebi; ikinci talep aynı gün.",
             endpoint = "POST /api/leave-requests",
@@ -89,7 +93,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-08", name = "Bakiyeyi aşan yıllık izin talebi reddedilir",
+    @Scenario(id = "LR-08", category = Category.LEAVE_REQUEST, rule = "FR-16, BR-05",
+            name = "Bakiyeyi aşan yıllık izin talebi reddedilir",
             purpose = "FR-16, BR-05: kalan bakiye yetmediğinde talebin 422 ile reddedildiğini doğrulamak.",
             preconditions = "Yıllık QA fikstürü 'Yeni Başlayan': bu yıl işe girdi, yıllık izin bakiyesi 0 gün (FR-33). "
                     + "Talep oluşmaması beklenir.",
@@ -107,7 +112,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-09", name = "Mazeret izni yılda 5 günü aşamaz (bekleyen talepler dahil)",
+    @Scenario(id = "LR-09", category = Category.LEAVE_REQUEST, rule = "BR-04",
+            name = "Mazeret izni yılda 5 günü aşamaz (bekleyen talepler dahil)",
             purpose = "BR-04: bekleyen 3 günlük mazeret talebi varken 3 gün daha istenince sınırın aşıldığını doğrulamak.",
             preconditions = "Koşunun APR şeridi çalışanı (bu şeritte başka mazeret talebi yok); bekleyen 3 iş günlük mazeret "
                     + "talebi; ikinci talep çakışmayan 3 iş günü.",
@@ -124,7 +130,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-14", name = "Kendi taleplerini listeleme ve durum filtresi",
+    @Scenario(id = "LR-14", category = Category.LEAVE_REQUEST, rule = "FR-19",
+            name = "Kendi taleplerini listeleme ve durum filtresi",
             purpose = "FR-19: listede yalnızca kendi taleplerinin geldiğini ve status filtresinin çalıştığını doğrulamak.",
             preconditions = "LR şeridi çalışanının biri bekleyen, biri geri çekilmiş iki talebi (şeritte başka talepler de olabilir).",
             endpoint = "GET /api/leave-requests/mine",
@@ -156,7 +163,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-15", name = "Talep detayını sahibi, yöneticisi ve İK görür",
+    @Scenario(id = "LR-15", category = Category.LEAVE_REQUEST, rule = "FR-19",
+            name = "Talep detayını sahibi, yöneticisi ve İK görür",
             purpose = "FR-19: detay ve geçmişin yetkili üç kişiye açık olduğunu doğrulamak.",
             preconditions = "Koşunun paylaşılan bekleyen talebi (LR şeridi); sahibinin yöneticisi Yönetici A; QA İK.",
             endpoint = "GET /api/leave-requests/{id}",
@@ -173,7 +181,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-16", name = "Başka ekipten kişiler talep detayını göremez",
+    @Scenario(id = "LR-16", category = Category.LEAVE_REQUEST, rule = "FR-19 (detayı kimin görebileceği: GetLeaveDetailHandler)",
+            name = "Başka ekipten kişiler talep detayını göremez",
             purpose = "Bir çalışanın veya başka ekibin yöneticisinin id deneyerek başkasının iznini göremediğini doğrulamak.",
             preconditions = "Koşunun paylaşılan bekleyen talebi; yıllık QA fikstürleri Çalışan B ve Yönetici B (başka ekip).",
             endpoint = "GET /api/leave-requests/{id}",
@@ -189,7 +198,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-17", name = "Talep sahibi bekleyen talebini geri çeker",
+    @Scenario(id = "LR-17", category = Category.LEAVE_REQUEST, rule = "FR-18, BR-14",
+            name = "Talep sahibi bekleyen talebini geri çeker",
             purpose = "FR-18, BR-14: geri çekmenin 200 döndüğünü ve bakiyenin değişmediğini doğrulamak.",
             preconditions = "LR şeridi çalışanının bekleyen 2 iş günlük yıllık izin talebi.",
             endpoint = "POST /api/leave-requests/{id}/withdraw",
@@ -207,7 +217,8 @@ class LeaveRequestApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LR-18", name = "Yönetici çalışanın talebini geri çekemez",
+    @Scenario(id = "LR-18", category = Category.LEAVE_REQUEST, rule = "BR-14",
+            name = "Yönetici çalışanın talebini geri çekemez",
             purpose = "BR-14: yalnızca talep sahibinin geri çekebildiğini doğrulamak.",
             preconditions = "Koşunun paylaşılan bekleyen talebi; talep sahibinin yöneticisi (Yönetici A).",
             endpoint = "POST /api/leave-requests/{id}/withdraw",

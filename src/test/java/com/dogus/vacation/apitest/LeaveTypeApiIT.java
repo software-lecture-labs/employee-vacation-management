@@ -6,6 +6,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.ApiResponse;
 import com.dogus.vacation.apitest.support.Dates;
 import com.dogus.vacation.apitest.support.QaData;
@@ -16,7 +17,8 @@ import com.dogus.vacation.apitest.support.Scenario;
 class LeaveTypeApiIT extends ApiTestBase {
 
     @Test
-    @Scenario(id = "LT-01", name = "İzin türlerini listeleme",
+    @Scenario(id = "LT-01", category = Category.LEAVE_TYPE, rule = "FR-13, BR-03, BR-04",
+            name = "İzin türlerini listeleme",
             purpose = "Hazır 4 izin türünün (FR-13) doğru bakiye davranışıyla listelendiğini doğrulamak.",
             preconditions = "Yıllık QA fikstürü Çalışan A (listeleme herkese açık). Salt okunur.",
             endpoint = "GET /api/leave-types",
@@ -36,7 +38,8 @@ class LeaveTypeApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "LT-07", name = "Pasif yapılan izin türüyle talep açılamaz",
+    @Scenario(id = "LT-07", category = Category.LEAVE_TYPE, rule = "FR-12 (pasif türle talep: SubmitLeaveHandler)",
+            name = "Pasif yapılan izin türüyle talep açılamaz",
             purpose = "İK'nın bir türü pasif yapabildiğini ve pasif türle yeni talebin 422 ile reddedildiğini doğrulamak.",
             preconditions = "Kalıcı QA izin türü " + QaData.INACTIVE_TYPE_CODE + " (bakiyeden düşmez; ilk koşuda bir kez "
                     + "oluşturulur, hazır türlere dokunulmaz). Hazırlıkta aktif yapılır. Koşunun "
