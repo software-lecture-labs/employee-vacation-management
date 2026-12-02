@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.opentest4j.TestAbortedException;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.ApiResponse;
 import com.dogus.vacation.apitest.support.Cleanup;
 import com.dogus.vacation.apitest.support.Dates;
@@ -31,7 +32,8 @@ class ApprovalApiIT extends ApiTestBase {
     @Test
     @RequiresSecondQaHr(reason = "İK'nın listesinde diğer İK'ların taleplerinin görünüp kendi talebinin görünmediğini "
             + "kanıtlamak için talep sahibi olacak ikinci bir QA İK gerekiyor; ekip İK'ları kullanılmıyor.")
-    @Scenario(id = "APR-01", name = "Onay bekleyenler listesi BR-07'ye göre süzülür",
+    @Scenario(id = "APR-01", category = Category.APPROVAL, rule = "FR-20, BR-07",
+            name = "Onay bekleyenler listesi BR-07'ye göre süzülür",
             purpose = "Yöneticinin yalnızca ekibini, İK'nın yöneticisiz çalışanları ve diğer İK'ları gördüğünü, "
                     + "kimsenin kendi talebini görmediğini doğrulamak.",
             preconditions = "Paylaşılan bekleyen talep (Yönetici A ekibi); Çalışan B'nin talebi (Yönetici B ekibi); "
@@ -68,7 +70,8 @@ class ApprovalApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "APR-02", name = "Yönetici ekibinin talebini onaylar; bakiye düşer (T1)",
+    @Scenario(id = "APR-02", category = Category.APPROVAL, rule = "FR-21, T1",
+            name = "Yönetici ekibinin talebini onaylar; bakiye düşer (T1)",
             purpose = "FR-21: onayın durum, onaylayan ve bakiye düşümünü birlikte yaptığını doğrulamak.",
             preconditions = "APR şeridi çalışanının bekleyen 3 iş günlük yıllık izin talebi; yöneticisi Yönetici A.",
             endpoint = "POST /api/leave-requests/{id}/approve",
@@ -90,7 +93,8 @@ class ApprovalApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "APR-03", name = "Başka ekibin yöneticisi onaylayamaz",
+    @Scenario(id = "APR-03", category = Category.APPROVAL, rule = "BR-07",
+            name = "Başka ekibin yöneticisi onaylayamaz",
             purpose = "BR-07: yalnızca talep sahibinin yöneticisinin karar verebildiğini doğrulamak.",
             preconditions = "Koşunun paylaşılan bekleyen talebi (Yönetici A ekibi); Yönetici B (başka ekip). Talep değişmemeli.",
             endpoint = "POST /api/leave-requests/{id}/approve",
@@ -104,7 +108,8 @@ class ApprovalApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "APR-04", name = "Yöneticisi aktifken İK onaylayamaz",
+    @Scenario(id = "APR-04", category = Category.APPROVAL, rule = "BR-07",
+            name = "Yöneticisi aktifken İK onaylayamaz",
             purpose = "BR-07: aktif yöneticisi olan çalışanın talebine İK'nın karar veremediğini doğrulamak.",
             preconditions = "Koşunun paylaşılan bekleyen talebi (yöneticisi aktif); QA İK. Talep değişmemeli.",
             endpoint = "POST /api/leave-requests/{id}/approve",
@@ -118,7 +123,8 @@ class ApprovalApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "APR-05", name = "Yöneticisiz çalışanın talebini İK onaylar",
+    @Scenario(id = "APR-05", category = Category.APPROVAL, rule = "BR-07",
+            name = "Yöneticisiz çalışanın talebini İK onaylar",
             purpose = "BR-07: yöneticisi olmayan çalışanın talebine herhangi bir aktif İK'nın karar verebildiğini doğrulamak.",
             preconditions = "Yöneticisiz 'Yeni Başlayan' fikstürünün bekleyen SICK talebi (bakiye kullanmaz). Talep ekip İK'larının "
                     + "listesinde de görünür; test sonunda karara bağlanmış olur (onay olmazsa QA İK reddeder).",
@@ -141,7 +147,8 @@ class ApprovalApiIT extends ApiTestBase {
     @Test
     @RequiresSecondQaHr(reason = "Bir İK'nın kendi talebine karar verememesi ve talebe başka bir İK'nın karar vermesi "
             + "için iki ayrı İK hesabı gerekiyor; ekip İK'ları kullanılmıyor.")
-    @Scenario(id = "APR-06", name = "İK kendi talebini onaylayamaz; başka İK onaylar",
+    @Scenario(id = "APR-06", category = Category.APPROVAL, rule = "FR-24, BR-07",
+            name = "İK kendi talebini onaylayamaz; başka İK onaylar",
             purpose = "FR-24 ve BR-07: İK talebinin kendisi tarafından onaylanamadığını, başka bir İK tarafından onaylandığını doğrulamak.",
             preconditions = "İkinci QA İK'nın SICK talebi (bakiye kullanmaz); QA İK (operatör).",
             endpoint = "POST /api/leave-requests/{id}/approve",
@@ -164,7 +171,8 @@ class ApprovalApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "APR-07", name = "Onay anında bakiye yetmezse onay geri alınır (T1)",
+    @Scenario(id = "APR-07", category = Category.APPROVAL, rule = "BR-05, T1",
+            name = "Onay anında bakiye yetmezse onay geri alınır (T1)",
             purpose = "BR-05: talep açılışta geçse bile onayda bakiye yeniden kontrol edilir; yetmezse talep PENDING kalır.",
             preconditions = "Çalışan A fikstürü (yöneticisi Yönetici A); kalan yıllık izin K gün ölçülür. (K−1) ve 2 iş günlük iki "
                     + "bekleyen talep açılır; ilki onaylanınca kalan 1 gün olur. Bu yıl içinde K+1 iş günü kalmış olmalı.",
@@ -197,7 +205,8 @@ class ApprovalApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "REJ-01", name = "Yönetici talebi gerekçeyle reddeder",
+    @Scenario(id = "REJ-01", category = Category.APPROVAL, rule = "FR-22, BR-09",
+            name = "Yönetici talebi gerekçeyle reddeder",
             purpose = "FR-22, BR-09: reddin gerekçeyle kaydedildiğini ve bakiyenin değişmediğini doğrulamak.",
             preconditions = "APR şeridi çalışanının bekleyen 2 iş günlük yıllık izin talebi; yöneticisi Yönetici A.",
             endpoint = "POST /api/leave-requests/{id}/reject",

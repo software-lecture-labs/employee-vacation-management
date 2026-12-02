@@ -7,6 +7,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.ApiResponse;
 import com.dogus.vacation.apitest.support.Dates;
 import com.dogus.vacation.apitest.support.Leaves;
@@ -20,7 +21,8 @@ import com.dogus.vacation.apitest.support.Scenario;
 class LeaveHistoryApiIT extends ApiTestBase {
 
     @Test
-    @Scenario(id = "HIS-01", name = "İK şirket izin geçmişini görür (en yeni önce)",
+    @Scenario(id = "HIS-01", category = Category.HISTORY, rule = "FR-26",
+            name = "İK şirket izin geçmişini görür (en yeni önce)",
             purpose = "FR-26: İK'nın geçmişi görebildiğini, çalışan filtresinin çalıştığını ve sıralamanın en yeni olay önce olduğunu doğrulamak.",
             preconditions = "LR şeridi çalışanının bu senaryoda açılıp geri çekilen talebi (iki geçmiş satırı: PENDING, "
                     + "WITHDRAWN); QA İK. Şeridin başka olayları da listede olabilir; kontrol bu talebin satırlarıyla yapılır.",

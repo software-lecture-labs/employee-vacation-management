@@ -16,6 +16,21 @@ public @interface Scenario {
     /** Analizdeki senaryo kimliği, ör. {@code AUTH-01}. */
     String id();
 
+    /** Rapordaki kategori. */
+    Category category();
+
+    /**
+     * Senaryonun doğruladığı gereksinim veya iş kuralı kodları ({@code docs/REQUIREMENTS.md}: FR, BR, NFR, T),
+     * kodda bir BR kodu olmayan kurallar için kuralın uygulandığı sınıf.
+     */
+    String rule();
+
+    /**
+     * Yalnızca onay kapısı nedeniyle çalıştırılmayabilecek senaryolar için: test metodundaki adımların sırası.
+     * Çalışan senaryolarda adımlar gerçek isteklerden alınır.
+     */
+    String[] plannedSteps() default {};
+
     /** Senaryonun kısa adı. */
     String name();
 

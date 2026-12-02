@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.opentest4j.TestAbortedException;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.ApiResponse;
 import com.dogus.vacation.apitest.support.Dates;
 import com.dogus.vacation.apitest.support.Leaves;
@@ -30,7 +31,8 @@ class CancellationApiIT extends ApiTestBase {
     private static final String LANE = "CAN";
 
     @Test
-    @Scenario(id = "CAN-01", name = "Yönetici onaylı izni şirket adına iptal eder; günler iade edilir (T2)",
+    @Scenario(id = "CAN-01", category = Category.CANCELLATION, rule = "FR-23, BR-15, T2",
+            name = "Yönetici onaylı izni şirket adına iptal eder; günler iade edilir (T2)",
             purpose = "FR-23: iptalin durum, iptal eden, gerekçe ve gün iadesini birlikte yaptığını doğrulamak.",
             preconditions = "CAN şeridi çalışanının yarından sonra başlayan, onaylanmış 2 iş günlük yıllık izni.",
             endpoint = "POST /api/leave-requests/{id}/cancel",
@@ -52,7 +54,8 @@ class CancellationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "CAN-04", name = "Başlamış izin iptal edilemez",
+    @Scenario(id = "CAN-04", category = Category.CANCELLATION, rule = "BR-08",
+            name = "Başlamış izin iptal edilemez",
             purpose = "BR-08: başlangıç günü gelmiş onaylı iznin iptal edilemediğini doğrulamak.",
             preconditions = "CAN şeridi çalışanının bugün başlayan, onaylanmış 1 günlük yıllık izni (bugün iş günü olmalı). "
                     + "Aynı gün daha önce açılmışsa o izin kullanılır.",
@@ -74,7 +77,8 @@ class CancellationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "CR-01", name = "Talep sahibi onaylı izni için iptal talebi açar",
+    @Scenario(id = "CR-01", category = Category.CANCELLATION, rule = "FR-25, BR-17",
+            name = "Talep sahibi onaylı izni için iptal talebi açar",
             purpose = "FR-25, BR-17: iptal talebinin açıldığını ve günlerin henüz iade edilmediğini doğrulamak.",
             preconditions = "CAN şeridi çalışanının yarından sonra başlayan onaylı 2 iş günlük izni.",
             endpoint = "POST /api/leave-requests/{id}/cancel-request",
@@ -94,7 +98,8 @@ class CancellationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "CR-02", name = "Talep sahibi dışındakiler iptal talebi açamaz",
+    @Scenario(id = "CR-02", category = Category.CANCELLATION, rule = "FR-25",
+            name = "Talep sahibi dışındakiler iptal talebi açamaz",
             purpose = "FR-25: yöneticinin ve başka bir çalışanın iptal talebi açamadığını doğrulamak.",
             preconditions = "CAN şeridi çalışanının yarından sonra başlayan onaylı izni; Yönetici B (sahibin yöneticisi) ve "
                     + "Çalışan A (başka ekip).",
@@ -113,7 +118,8 @@ class CancellationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "CR-05", name = "Onaylayıcı iptal talebini kabul eder; günler iade edilir (T2)",
+    @Scenario(id = "CR-05", category = Category.CANCELLATION, rule = "FR-28, BR-17, T2",
+            name = "Onaylayıcı iptal talebini kabul eder; günler iade edilir (T2)",
             purpose = "FR-28, BR-17: kabulde iznin iptal edildiğini ve günlerin iade edildiğini doğrulamak.",
             preconditions = "CAN şeridi çalışanının yarından sonra başlayan onaylı 2 günlük izni ve açık iptal talebi.",
             endpoint = "POST /api/leave-requests/{id}/cancel-request/approve",
@@ -133,7 +139,8 @@ class CancellationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "CR-07", name = "Onaylayıcı iptal talebini reddeder; izin onaylı kalır",
+    @Scenario(id = "CR-07", category = Category.CANCELLATION, rule = "FR-28, BR-17",
+            name = "Onaylayıcı iptal talebini reddeder; izin onaylı kalır",
             purpose = "FR-28, BR-17: gövdesiz red isteğinin kabul edildiğini, iznin APPROVED'a döndüğünü ve gün iade edilmediğini doğrulamak.",
             preconditions = "CAN şeridi çalışanının yarından sonra başlayan onaylı 2 günlük izni ve açık iptal talebi.",
             endpoint = "POST /api/leave-requests/{id}/cancel-request/reject",
@@ -152,7 +159,8 @@ class CancellationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "CR-08", name = "Talep sahibi iptal talebinden vazgeçer",
+    @Scenario(id = "CR-08", category = Category.CANCELLATION, rule = "FR-29",
+            name = "Talep sahibi iptal talebinden vazgeçer",
             purpose = "FR-29: vazgeçince iznin APPROVED'a döndüğünü ve iptal gerekçesinin temizlendiğini doğrulamak.",
             preconditions = "CAN şeridi çalışanının yarından sonra başlayan onaylı izni ve açık iptal talebi.",
             endpoint = "POST /api/leave-requests/{id}/cancel-request/withdraw",

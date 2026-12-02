@@ -21,123 +21,135 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
-         font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  h2 { font-size: 16px; margin: 32px 0 12px; }
+         font: 14px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 36px 0 10px; }
+  h3 { font-size: 15px; margin: 18px 0 8px; }
+  p { margin: 6px 0; }
   .meta { color: var(--muted); font-size: 13px; }
-  .meta code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
-  .banner { margin: 16px 0; padding: 10px 14px; border-radius: 8px; background: var(--blocked-bg);
-            color: var(--blocked); border: 1px solid var(--border); }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 20px; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
-          cursor: default; }
-  .card[data-filter] { cursor: pointer; }
-  .card[data-filter]:hover { border-color: var(--accent); }
-  .card .n { font-size: 26px; font-weight: 600; }
-  .card .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; }
+  .meta code, td code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .banner { margin: 14px 0; padding: 10px 14px; border-radius: 8px; background: var(--blocked-bg); color: var(--blocked); }
+  .intro { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-top: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .card[data-filter] { cursor: pointer; } .card[data-filter]:hover { border-color: var(--accent); }
+  .card .n { font-size: 24px; font-weight: 650; }
+  .card .l { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; }
   .card.pass .n { color: var(--pass); } .card.fail .n { color: var(--fail); }
   .card.blocked .n { color: var(--blocked); } .card.obs .n { color: var(--obs); }
   .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); }
-  .filters input, .filters select { background: var(--bg); color: var(--text); border: 1px solid var(--border);
-          border-radius: 6px; padding: 6px 8px; font: inherit; min-width: 0; }
-  .filters input { flex: 1 1 220px; }
-  .chip { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px;
-          padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12px; }
-  .chip.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  .count { margin-left: auto; color: var(--muted); font-size: 12px; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--panel); position: sticky; top: 0; }
-  tr.row { cursor: pointer; }
-  tr.row:hover td { background: var(--code-bg); }
-  td.id { white-space: nowrap; font-weight: 600; }
-  td.ep code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-  .b-PASS { color: var(--pass); background: var(--pass-bg); }
-  .b-FAIL { color: var(--fail); background: var(--fail-bg); }
-  .b-BLOCKED { color: var(--blocked); background: var(--blocked-bg); }
-  .b-OBSERVATION { color: var(--obs); background: var(--obs-bg); }
-  tr.detail > td { background: var(--bg); padding: 16px; }
-  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 4px 12px; margin-bottom: 12px; }
-  .kv dt { color: var(--muted); } .kv dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .msg { padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .msg.FAIL { background: var(--fail-bg); color: var(--fail); }
-  .msg.BLOCKED { background: var(--blocked-bg); color: var(--blocked); }
-  .msg.OBSERVATION { background: var(--obs-bg); color: var(--obs); }
-  details.ex { border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; background: var(--panel); }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: var(--code-bg); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+  .b-PASS { color: var(--pass); background: var(--pass-bg); } .b-FAIL { color: var(--fail); background: var(--fail-bg); }
+  .b-BLOCKED { color: var(--blocked); background: var(--blocked-bg); } .b-OBSERVATION { color: var(--obs); background: var(--obs-bg); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; margin-top: 10px;
+             background: var(--panel); border: 1px solid var(--border); border-radius: 10px; position: sticky; top: 0; z-index: 5; }
+  .filters input, .filters select, .filters button { background: var(--bg); color: var(--text); border: 1px solid var(--border);
+             border-radius: 6px; padding: 6px 9px; font: inherit; min-width: 0; }
+  .filters input { flex: 1 1 200px; }
+  .filters button { cursor: pointer; }
+  .chip.on { border-color: var(--accent); color: var(--accent); font-weight: 650; }
+  .count { margin-left: auto; color: var(--muted); font-size: 12px; }
+  section.category > .head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  section.category > .head .muted { font-size: 12.5px; }
+  details.scenario { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin: 8px 0; }
+  details.scenario > summary { padding: 10px 14px; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; }
+  details.scenario > summary .sid { font-weight: 700; white-space: nowrap; }
+  details.scenario > summary .sub { grid-column: 2 / 4; color: var(--muted); font-size: 12px; }
+  details.scenario[open] > summary { border-bottom: 1px solid var(--border); }
+  .body { padding: 12px 14px 14px; }
+  dl.kv { display: grid; grid-template-columns: 210px 1fr; gap: 6px 14px; margin: 0 0 12px; }
+  dl.kv dt { color: var(--muted); } dl.kv dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg { padding: 9px 12px; border-radius: 8px; margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.PASS { background: var(--pass-bg); color: var(--pass); } .msg.FAIL { background: var(--fail-bg); color: var(--fail); }
+  .msg.BLOCKED { background: var(--blocked-bg); color: var(--blocked); } .msg.OBSERVATION { background: var(--obs-bg); color: var(--obs); }
+  .msg.note { background: var(--code-bg); color: var(--text); }
+  ol.steps { margin: 4px 0 12px 20px; padding: 0; } ol.steps li { margin: 3px 0; }
+  .kind { font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; margin-right: 6px; color: var(--muted); }
+  .kind.test { border-color: var(--accent); color: var(--accent); }
+  details.ex { border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; }
   details.ex > summary { padding: 8px 12px; cursor: pointer; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  details.ex .body { padding: 0 12px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 760px) { details.ex .body { grid-template-columns: 1fr; } .kv { grid-template-columns: 1fr; } }
-  pre { margin: 4px 0 0; background: var(--code-bg); padding: 8px; border-radius: 6px; overflow: auto;
-        max-height: 360px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .setup { color: var(--muted); font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
-  .ok { color: var(--pass); } .no { color: var(--fail); }
-  .muted { color: var(--muted); }
-  .notes li { margin-bottom: 4px; }
-  .empty { padding: 16px; color: var(--muted); }
+  .exbody { padding: 0 12px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .exbody { grid-template-columns: 1fr; } dl.kv { grid-template-columns: 1fr; }
+    details.scenario > summary { grid-template-columns: auto 1fr; } details.scenario > summary .sub { grid-column: 1 / 3; } }
+  pre { margin: 4px 0 0; background: var(--code-bg); padding: 8px; border-radius: 6px; overflow: auto; max-height: 360px;
+        font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ok { color: var(--pass); } .no { color: var(--fail); } .muted { color: var(--muted); }
+  .empty { padding: 14px; color: var(--muted); }
+  ul.notes { margin: 10px 16px 10px 30px; padding: 0; } ul.notes li { margin-bottom: 4px; }
+  @media print { .filters, .toolbar { display: none; } details.scenario { break-inside: avoid; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>API Test Raporu</h1>
+  <h1>API Test Raporu — Çalışan İzin Yönetim Sistemi</h1>
   <div class="meta" id="meta"></div>
   <div id="banner"></div>
+  <div class="intro">
+    <p>Bu rapor, uygulamanın REST API'sinin <strong>gerçek HTTP istekleriyle</strong> test edilmesinin sonuçlarını içerir.
+      Her senaryoda gönderilen istek, beklenen sonuç ve API'nin gerçek cevabı karşılaştırılır. Senaryo açıklamaları doğrudan
+      test kodundaki tanımlardan alınmıştır. Hassas değerler (şifre, erişim anahtarı/JWT, <code>Authorization</code> başlığı,
+      veritabanı bağlantı bilgisi) <code>***</code> ile gizlenmiştir.</p>
+    <p class="muted">BLOCKED senaryolar çalıştırılmamıştır; başarılı veya başarısız sayılmaz ve başarı oranına girmez.
+      Terimlerin açıklaması sayfanın sonundaki sözlüktedir.</p>
+  </div>
   <div class="cards" id="cards"></div>
 
-  <h2>Koşu notları</h2>
-  <div class="panel"><ul class="notes" id="runNotes" style="margin:12px 16px 12px 32px"></ul></div>
+  <h2>Kategorilere göre sonuçlar</h2>
+  <div class="panel table-wrap"><table>
+    <thead><tr><th>Kategori</th><th>Kapsam</th><th>Senaryo</th><th>PASS</th><th>FAIL</th><th>BLOCKED</th><th>GÖZLEM</th></tr></thead>
+    <tbody id="categoryRows"></tbody></table></div>
 
-  <h2>Senaryolar</h2>
-  <div class="panel">
-    <div class="filters">
-      <span class="muted">Sonuç:</span>
-      <span id="statusChips"></span>
-      <select id="fModule" aria-label="Modül"></select>
-      <select id="fEndpoint" aria-label="Endpoint"></select>
-      <select id="fPriority" aria-label="Öncelik"></select>
-      <input id="fText" type="search" placeholder="ID, ad, hata metni ara…" aria-label="Ara">
-      <span class="count" id="count"></span>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>ID</th><th>Senaryo</th><th>Öncelik</th><th>Endpoint</th><th>Beklenen</th><th>Gerçek</th><th>Sonuç</th><th>Süre</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
+  <h2>Çalıştırılmayan (BLOCKED) ve başarısız (FAIL) senaryolar</h2>
+  <div class="panel table-wrap"><table>
+    <thead><tr><th>ID</th><th>Senaryo</th><th>Sonuç</th><th>Neden</th></tr></thead>
+    <tbody id="problemRows"></tbody></table></div>
+
+  <h2>Senaryo ayrıntıları</h2>
+  <div class="filters">
+    <span class="muted">Sonuç:</span><span id="statusChips"></span>
+    <select id="fCategory" aria-label="Kategori"></select>
+    <select id="fPriority" aria-label="Öncelik"></select>
+    <input id="fText" type="search" placeholder="ID, ad, endpoint, açıklama ara…" aria-label="Ara">
+    <span class="toolbar"><button type="button" id="openAll">Tümünü aç</button> <button type="button" id="closeAll">Tümünü kapat</button></span>
+    <span class="count" id="count"></span>
   </div>
+  <div id="scenarioSections"></div>
 
   <h2>Endpoint bazında sonuçlar</h2>
-  <div class="panel table-wrap">
-    <table>
-      <thead><tr><th>Endpoint</th><th>Toplam</th><th>PASS</th><th>FAIL</th><th>BLOCKED</th><th>GÖZLEM</th></tr></thead>
-      <tbody id="endpoints"></tbody>
-    </table>
-  </div>
+  <div class="panel table-wrap"><table>
+    <thead><tr><th>Endpoint</th><th>Toplam</th><th>PASS</th><th>FAIL</th><th>BLOCKED</th><th>GÖZLEM</th></tr></thead>
+    <tbody id="endpoints"></tbody></table></div>
+
+  <h2>Koşu notları</h2>
+  <div class="panel"><ul class="notes" id="runNotes"></ul></div>
 
   <h2>Kullanılan QA hesapları</h2>
-  <div class="panel table-wrap">
-    <table>
-      <thead><tr><th>Rol</th><th>Id</th><th>Hesap</th><th>Durum</th></tr></thead>
-      <tbody id="accounts"></tbody>
-    </table>
-  </div>
+  <div class="panel table-wrap"><table>
+    <thead><tr><th>Rol</th><th>Id</th><th>Hesap</th><th>Durum</th></tr></thead>
+    <tbody id="accounts"></tbody></table></div>
 
-  <h2>Oluşturulan test verileri</h2>
-  <div class="panel table-wrap">
-    <table>
-      <thead><tr><th>Tür</th><th>Id</th><th>Ad / e-posta</th><th>Senaryo</th><th>Zaman</th></tr></thead>
-      <tbody id="records"></tbody>
-    </table>
-  </div>
+  <h2>Bu koşuda oluşturulan test verileri</h2>
+  <div class="panel table-wrap"><table>
+    <thead><tr><th>Tür</th><th>Id</th><th>Ad / e-posta</th><th>Senaryo</th><th>Zaman</th></tr></thead>
+    <tbody id="records"></tbody></table></div>
+
+  <h2>Terimler sözlüğü</h2>
+  <div class="panel table-wrap"><table>
+    <thead><tr><th>Terim</th><th>Anlamı</th></tr></thead>
+    <tbody id="glossary"></tbody></table></div>
 </main>
 
 <script>
 const DATA = /*__REPORT_DATA__*/null;
 const LABELS = { PASS: 'PASS', FAIL: 'FAIL', BLOCKED: 'BLOCKED', OBSERVATION: 'GÖZLEM / KARAR BEKLİYOR' };
-const state = { status: new Set(), module: '', endpoint: '', priority: '', text: '' };
+const state = { status: new Set(), category: '', priority: '', text: '' };
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -148,156 +160,197 @@ function el(tag, attrs, ...children) {
   children.flat().forEach(c => node.append(c instanceof Node ? c : document.createTextNode(c ?? '')));
   return node;
 }
-const badge = o => el('span', { class: 'badge b-' + o }, LABELS[o]);
+const badge = o => el('span', { class: 'badge b-' + o }, LABELS[o] || o);
 const pre = t => el('pre', {}, t == null || t === '' ? '—' : t);
 const headers = h => Object.entries(h || {}).map(([k, v]) => k + ': ' + v).join('\n');
+const td = (v, cls) => el('td', cls ? { class: cls } : {}, v == null ? '—' : String(v));
 
 function renderHeader() {
   const s = DATA.summary;
-  document.getElementById('meta').append(
-    'Koşu ', el('code', {}, DATA.runId), ' · önek ', el('code', {}, DATA.prefix),
-    ' · ', DATA.generatedAt, ' · hedef ', el('code', {}, DATA.baseUrl),
-    ' · ', String(s.httpRequests), ' HTTP isteği · toplam süre ', (s.durationMs / 1000).toFixed(1), ' sn');
+  const meta = document.getElementById('meta');
+  meta.append('Koşu ', el('code', {}, DATA.runId), ' · testlerin çalıştığı zaman ', DATA.generatedAt,
+    DATA.regeneratedAt ? ' · rapor yeniden üretildi ' + DATA.regeneratedAt + ' (kaydedilmiş sonuçlardan; yeni istek gönderilmedi)' : '',
+    ' · hedef ', el('code', {}, DATA.baseUrl), ' · test kayıt öneki ', el('code', {}, DATA.prefix));
   if (!DATA.requestsEnabled) {
     document.getElementById('banner').append(el('div', { class: 'banner' },
-      'Gerçek HTTP istekleri kapalıydı (-Dapi.run=true verilmedi): hiçbir istek gönderilmedi, senaryolar BLOCKED.'));
+      'Gerçek HTTP istekleri kapalıydı: hiçbir istek gönderilmedi, senaryolar BLOCKED.'));
   }
-  const cards = [
-    ['Toplam', s.total, '', ''], ['Çalıştırılan', s.executed, '', ''], ['PASS', s.pass, 'pass', 'PASS'], ['FAIL', s.fail, 'fail', 'FAIL'],
-    ['BLOCKED', s.blocked, 'blocked', 'BLOCKED'], ['Gözlem / karar bekliyor', s.observation, 'obs', 'OBSERVATION'],
-    ['Başarı oranı (PASS / PASS+FAIL)', s.successRate, '', ''], ['PASS / toplam', s.passOfTotal, '', '']];
-  cards.forEach(([label, n, cls, filter]) => {
+  [['Toplam senaryo', s.total, '', ''], ['Çalıştırılan', s.executed, '', ''], ['PASS', s.pass, 'pass', 'PASS'],
+   ['FAIL', s.fail, 'fail', 'FAIL'], ['BLOCKED', s.blocked, 'blocked', 'BLOCKED'],
+   ['Gözlem', s.observation, 'obs', 'OBSERVATION'], ['Başarı oranı (PASS / PASS+FAIL)', s.successRate, '', ''],
+   ['PASS / toplam', s.passOfTotal, '', ''], ['Gerçek HTTP isteği', s.httpRequests, '', ''],
+   ['Toplam süre', (s.durationMs / 1000).toFixed(1) + ' sn', '', '']].forEach(([label, n, cls, filter]) => {
     const card = el('div', { class: 'card ' + cls }, el('div', { class: 'n' }, String(n)), el('div', { class: 'l' }, label));
-    if (filter) { card.dataset.filter = filter; card.addEventListener('click', () => { state.status = new Set([filter]); sync(); }); }
+    if (filter) { card.dataset.filter = filter; card.addEventListener('click', () => { state.status = new Set([filter]); sync(); jump(); }); }
     document.getElementById('cards').append(card);
   });
-  document.getElementById('cards').after(el('p', { class: 'muted' },
-    'BLOCKED senaryolar çalıştırılmamıştır; başarılı veya başarısız sayılmaz, başarı oranına girmez. ' +
-    'GÖZLEM senaryoları çalıştırılmış ama beklenen davranış belirsiz olduğu için PASS/FAIL verilmemiştir.'));
-  const notes = document.getElementById('runNotes');
-  (DATA.runNotes.length ? DATA.runNotes : ['Not yok.']).forEach(n => notes.append(el('li', {}, n)));
 }
 
-function options(id, label, values) {
-  const select = document.getElementById(id);
-  select.append(el('option', { value: '' }, label + ': hepsi'));
-  [...new Set(values)].sort().forEach(v => select.append(el('option', { value: v }, v)));
-  select.addEventListener('change', () => { state[select.dataset.key] = select.value; render(); });
+function renderCategoryTable() {
+  const body = document.getElementById('categoryRows');
+  DATA.categories.forEach(c => body.append(el('tr', { class: 'click', title: 'Bu kategorinin senaryolarını göster',
+      onclick: () => { state.category = c.key; sync(); jump(); } },
+    td(c.label), td(c.description, 'muted'), td(c.total), td(c.pass, 'ok'), td(c.fail, c.fail ? 'no' : ''), td(c.blocked), td(c.observation))));
+}
+
+function renderProblems() {
+  const body = document.getElementById('problemRows');
+  const rows = DATA.scenarios.filter(s => s.outcome === 'BLOCKED' || s.outcome === 'FAIL');
+  rows.forEach(s => body.append(el('tr', { class: 'click', onclick: () => openScenario(s.id) },
+    td(s.id), td(s.name), el('td', {}, badge(s.outcome)), td(s.explanation))));
+  if (!rows.length) body.append(el('tr', {}, el('td', { colspan: '4', class: 'empty' }, 'Çalıştırılmayan veya başarısız senaryo yok.')));
 }
 
 function renderFilters() {
   const chips = document.getElementById('statusChips');
-  Object.keys(LABELS).forEach(o => {
-    const chip = el('button', { class: 'chip', type: 'button', 'data-status': o,
-      onclick: () => { state.status.has(o) ? state.status.delete(o) : state.status.add(o); sync(); } }, LABELS[o]);
-    chips.append(chip, ' ');
-  });
-  document.getElementById('fModule').dataset.key = 'module';
-  document.getElementById('fEndpoint').dataset.key = 'endpoint';
-  document.getElementById('fPriority').dataset.key = 'priority';
-  options('fModule', 'Modül', DATA.scenarios.map(s => s.module));
-  options('fEndpoint', 'Endpoint', DATA.scenarios.map(s => s.endpoint));
-  options('fPriority', 'Öncelik', DATA.scenarios.map(s => s.priority));
+  Object.keys(LABELS).forEach(o => chips.append(el('button', { class: 'chip', type: 'button', 'data-status': o,
+    onclick: () => { state.status.has(o) ? state.status.delete(o) : state.status.add(o); sync(); } }, LABELS[o]), ' '));
+  const cat = document.getElementById('fCategory');
+  cat.append(el('option', { value: '' }, 'Kategori: hepsi'));
+  DATA.categories.forEach(c => cat.append(el('option', { value: c.key }, c.label)));
+  cat.addEventListener('change', () => { state.category = cat.value; render(); });
+  const pr = document.getElementById('fPriority');
+  pr.append(el('option', { value: '' }, 'Öncelik: hepsi'));
+  [...new Set(DATA.scenarios.map(s => s.priority))].sort().forEach(p => pr.append(el('option', { value: p }, p)));
+  pr.addEventListener('change', () => { state.priority = pr.value; render(); });
   document.getElementById('fText').addEventListener('input', e => { state.text = e.target.value.toLowerCase(); render(); });
+  document.getElementById('openAll').addEventListener('click', () => document.querySelectorAll('details.scenario').forEach(d => {
+    if (d.style.display !== 'none') d.open = true; }));
+  document.getElementById('closeAll').addEventListener('click', () => document.querySelectorAll('details.scenario').forEach(d => d.open = false));
 }
 
 function sync() {
   document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', state.status.has(c.dataset.status)));
-  document.getElementById('fEndpoint').value = state.endpoint;
+  document.getElementById('fCategory').value = state.category;
   render();
 }
+function jump() { document.getElementById('scenarioSections').scrollIntoView({ behavior: 'smooth' }); }
 
 function matches(s) {
   if (state.status.size && !state.status.has(s.outcome)) return false;
-  if (state.module && s.module !== state.module) return false;
-  if (state.endpoint && s.endpoint !== state.endpoint) return false;
+  if (state.category && s.category !== state.category) return false;
   if (state.priority && s.priority !== state.priority) return false;
   if (state.text) {
-    const hay = [s.id, s.name, s.endpoint, s.failure, s.observation, s.purpose].join(' ').toLowerCase();
+    const hay = [s.id, s.name, s.endpoint, s.purpose, s.rule, s.explanation, s.categoryLabel].join(' ').toLowerCase();
     if (!hay.includes(state.text)) return false;
   }
   return true;
 }
 
-function detail(s) {
-  const box = el('div');
-  if (s.failure) box.append(el('div', { class: 'msg ' + s.outcome }, (s.outcome === 'FAIL' ? 'Hata: ' : 'Neden: ') + s.failure));
-  if (s.observation) box.append(el('div', { class: 'msg OBSERVATION' }, 'Gözlem: ' + s.observation));
+function scenarioCard(s) {
+  const body = el('div', { class: 'body' });
+  body.append(el('div', { class: 'msg ' + s.outcome }, el('strong', {}, 'Sonuç açıklaması: '), s.explanation));
+  (s.catalogWarnings || []).forEach(w => body.append(el('div', { class: 'msg note' }, 'Not: ' + w)));
+  (s.notes || []).forEach(n => body.append(el('div', { class: 'msg note' }, 'Dokümantasyon notu: ' + n)));
   const kv = el('dl', { class: 'kv' });
-  [['Amaç', s.purpose], ['Ön koşullar', s.preconditions || '—'], ['Endpoint', s.endpoint], ['Beklenen sonuç', s.expected],
-   ['Gerçek sonuç', s.actual], ['Test metodu', s.module + 'ApiIT.' + s.testMethod], ['Başlangıç', s.startedAt],
-   ['Süre', s.durationMs + ' ms']].forEach(([k, v]) => kv.append(el('dt', {}, k), el('dd', {}, v)));
-  box.append(kv);
-  if (s.notes.length) box.append(el('div', {}, el('strong', {}, 'Notlar'), el('ul', {}, s.notes.map(n => el('li', {}, n)))));
-  if (!s.exchanges.length) box.append(el('div', { class: 'muted' }, 'Bu senaryoda HTTP isteği gönderilmedi.'));
-  s.exchanges.forEach(x => {
-    const statusOk = x.expectedStatus == null || x.expectedStatus === x.actualStatus;
-    const ex = el('details', { class: 'ex' },
-      el('summary', {},
-        x.setup ? el('span', { class: 'setup' }, 'hazırlık') : '',
-        el('span', { class: 'mono' }, x.method + ' ' + x.path),
-        el('span', { class: statusOk ? 'ok' : 'no' },
-          'beklenen ' + (x.expectedStatus ?? '—') + ' · gerçek ' + x.actualStatus),
-        el('span', { class: 'muted' }, x.step + ' · ' + x.durationMs + ' ms')),
-      el('div', { class: 'body' },
-        el('div', {}, el('strong', {}, 'İstek başlıkları'), pre(headers(x.requestHeaders)),
-          el('strong', {}, 'İstek gövdesi'), pre(x.requestBody)),
-        el('div', {}, el('strong', {}, 'Cevap başlıkları'), pre(headers(x.responseHeaders)),
-          el('strong', {}, 'Gerçek cevap (HTTP ' + x.actualStatus + ')'), pre(x.responseBody))));
-    if (x.checks.length) {
-      ex.append(el('div', { style: 'padding:0 12px 12px' }, el('strong', {}, 'Kontroller'),
-        el('ul', {}, x.checks.map(c => el('li', { class: c.passed ? 'ok' : 'no' },
-          (c.passed ? '✔ ' : '✘ ') + c.description + ' — beklenen: ' + c.expected + ', gerçek: ' + c.actual)))));
-    }
-    if (!statusOk || x.checks.some(c => !c.passed)) ex.open = true;
-    box.append(ex);
+  [['Test sınıfı / metodu', s.testClass + '.' + s.testMethod], ['Doğrulanan iş kuralı', s.rule], ['Öncelik', s.priority],
+   ['Test amacı', s.purpose], ['Ön koşullar', s.preconditions || '—'], ['HTTP metodu', s.httpMethod], ['Endpoint', s.endpoint],
+   ['Beklenen sonuç (Expected)', s.expected], ['Gerçekleşen sonuç (Actual)', s.actualDetail],
+   ['HTTP durum: beklenen → gerçek', s.httpExpected + ' → ' + s.httpActual],
+   ['Cevaptaki hata kodu', (s.errorCodes || []).join(', ') || '—'],
+   ['Hazırlık / test isteği', s.setupCount + ' hazırlık, ' + s.mainCount + ' test isteği'],
+   ['Başlangıç / süre', s.startedAt + ' · ' + s.durationMs + ' ms']]
+    .forEach(([k, v]) => kv.append(el('dt', {}, k), el('dd', {}, v == null ? '—' : String(v))));
+  body.append(kv);
+
+  body.append(el('h3', {}, 'Test adımları'));
+  if (s.steps.length) {
+    body.append(el('ol', { class: 'steps' }, s.steps.map(st => el('li', {},
+      el('span', { class: 'kind' + (st.kind === 'Test' ? ' test' : '') }, st.kind), st.text, ' — ',
+      el('code', {}, st.request), ' → beklenen ' + (st.expectedStatus ?? '—') + ', gerçek ',
+      el('span', { class: st.expectedStatus == null || st.expectedStatus === st.actualStatus ? 'ok' : 'no' }, String(st.actualStatus))))));
+  } else if ((s.plannedSteps || []).length) {
+    body.append(el('p', { class: 'muted' }, 'Senaryo çalıştırılmadı. Test metodundaki planlanan adımlar (gerçekleşmedi):'),
+      el('ol', { class: 'steps' }, s.plannedSteps.map(p => el('li', {}, p))));
+  } else {
+    body.append(el('p', { class: 'muted' }, 'Senaryo çalıştırılmadı; istek gönderilmedi.'));
+  }
+
+  const main = s.exchanges.filter(x => !x.setup);
+  const checks = main.flatMap(x => x.checks);
+  if (checks.length) {
+    body.append(el('h3', {}, 'Cevap kontrolleri (Expected / Actual)'), el('div', { class: 'table-wrap' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', {}, 'Kontrol'), el('th', {}, 'Beklenen'), el('th', {}, 'Gerçek'), el('th', {}, 'Sonuç'))),
+      el('tbody', {}, checks.map(c => el('tr', {}, td(c.description), td(c.expected, 'mono'), td(c.actual, 'mono'),
+        el('td', { class: c.passed ? 'ok' : 'no' }, c.passed ? 'tuttu' : 'tutmadı')))))));
+  }
+
+  if (s.exchanges.length) {
+    body.append(el('h3', {}, 'İstek ve cevap ayrıntıları'));
+    s.exchanges.forEach(x => {
+      const okStatus = x.expectedStatus == null || x.expectedStatus === x.actualStatus;
+      const ex = el('details', { class: 'ex' },
+        el('summary', {}, el('span', { class: 'kind' + (x.setup ? '' : ' test') }, x.setup ? 'Hazırlık' : 'Test'),
+          el('code', {}, x.method + ' ' + x.path),
+          el('span', { class: okStatus ? 'ok' : 'no' }, 'beklenen ' + (x.expectedStatus ?? '—') + ' · gerçek ' + x.actualStatus),
+          el('span', { class: 'muted' }, x.step + ' · ' + x.durationMs + ' ms')),
+        el('div', { class: 'exbody' },
+          el('div', {}, el('strong', {}, 'İstek başlıkları'), pre(headers(x.requestHeaders)),
+            el('strong', {}, 'İstek gövdesi'), pre(x.requestBody)),
+          el('div', {}, el('strong', {}, 'Cevap başlıkları'), pre(headers(x.responseHeaders)),
+            el('strong', {}, 'Gerçek cevap (HTTP ' + x.actualStatus + ')'), pre(x.responseBody))));
+      if (!x.setup && main.length <= 2) ex.open = true;
+      body.append(ex);
+    });
+  }
+
+  return el('details', { class: 'scenario', id: 'sc-' + s.id, 'data-id': s.id },
+    el('summary', {}, el('span', { class: 'sid' }, s.id), el('span', {}, s.name), badge(s.outcome),
+      el('span', { class: 'sub' }, el('code', {}, s.endpoint), ' · ' + s.rule + ' · ' + s.priority)), body);
+}
+
+function renderSections() {
+  const host = document.getElementById('scenarioSections');
+  DATA.categories.forEach(c => {
+    const section = el('section', { class: 'category', 'data-category': c.key },
+      el('div', { class: 'head' }, el('h2', {}, c.label),
+        el('span', { class: 'muted' }, c.total + ' senaryo · ' + c.pass + ' PASS · ' + c.fail + ' FAIL · ' + c.blocked + ' BLOCKED')),
+      el('p', { class: 'muted' }, c.description));
+    DATA.scenarios.filter(s => s.category === c.key).forEach(s => section.append(scenarioCard(s)));
+    host.append(section);
   });
-  return box;
 }
 
 function render() {
-  const body = document.getElementById('rows');
-  body.replaceChildren();
-  const list = DATA.scenarios.filter(matches);
-  list.forEach(s => {
-    const row = el('tr', { class: 'row' },
-      el('td', { class: 'id' }, s.id), el('td', {}, s.name), el('td', {}, s.priority),
-      el('td', { class: 'ep' }, el('code', {}, s.endpoint)), el('td', {}, s.expected), el('td', { class: 'mono' }, s.actual),
-      el('td', {}, badge(s.outcome)), el('td', {}, s.durationMs + ' ms'));
-    const det = el('tr', { class: 'detail', hidden: '' }, el('td', { colspan: '8' }, detail(s)));
-    row.addEventListener('click', () => { det.hidden = !det.hidden; });
-    body.append(row, det);
+  let shown = 0;
+  document.querySelectorAll('details.scenario').forEach(d => {
+    const s = DATA.scenarios.find(x => x.id === d.dataset.id);
+    const visible = matches(s);
+    d.style.display = visible ? '' : 'none';
+    if (visible) shown++;
   });
-  if (!list.length) body.append(el('tr', {}, el('td', { colspan: '8', class: 'empty' }, 'Filtreye uyan senaryo yok.')));
-  document.getElementById('count').textContent = list.length + ' / ' + DATA.scenarios.length + ' senaryo';
+  document.querySelectorAll('section.category').forEach(sec => {
+    const any = [...sec.querySelectorAll('details.scenario')].some(d => d.style.display !== 'none');
+    sec.style.display = any ? '' : 'none';
+  });
+  document.getElementById('count').textContent = shown + ' / ' + DATA.scenarios.length + ' senaryo';
 }
 
-function renderEndpoints() {
-  const body = document.getElementById('endpoints');
-  DATA.endpoints.forEach(e => body.append(el('tr', { class: 'row', title: 'Senaryoları bu endpoint ile filtrele',
-      onclick: () => { state.endpoint = e.endpoint; sync(); document.getElementById('rows').scrollIntoView({ behavior: 'smooth' }); } },
-    el('td', { class: 'ep' }, el('code', {}, e.endpoint)), el('td', {}, String(e.total)), el('td', { class: 'ok' }, String(e.pass)),
-    el('td', { class: e.fail ? 'no' : '' }, String(e.fail)), el('td', {}, String(e.blocked)), el('td', {}, String(e.observation)))));
-  if (!DATA.endpoints.length) body.append(el('tr', {}, el('td', { colspan: '6', class: 'empty' }, 'Senaryo yok.')));
+function openScenario(id) {
+  state.status.clear(); state.category = ''; state.priority = ''; state.text = '';
+  document.getElementById('fText').value = ''; document.getElementById('fPriority').value = ''; sync();
+  const d = document.getElementById('sc-' + id);
+  if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
-function renderRecords() {
-  const body = document.getElementById('records');
-  DATA.records.forEach(r => body.append(el('tr', {},
-    el('td', {}, r.type), el('td', {}, String(r.id)), el('td', { class: 'mono' }, r.label), el('td', {}, r.scenarioId),
-    el('td', {}, r.createdAt))));
-  if (!DATA.records.length) body.append(el('tr', {}, el('td', { colspan: '5', class: 'empty' }, 'Bu koşuda veritabanında kayıt oluşturulmadı.')));
+function renderTables() {
+  const ep = document.getElementById('endpoints');
+  DATA.endpoints.forEach(e => ep.append(el('tr', {}, el('td', {}, el('code', {}, e.endpoint)), td(e.total), td(e.pass, 'ok'),
+    td(e.fail, e.fail ? 'no' : ''), td(e.blocked), td(e.observation))));
+  const notes = document.getElementById('runNotes');
+  (DATA.runNotes.length ? DATA.runNotes : ['Not yok.']).forEach(n => notes.append(el('li', {}, n)));
+  const acc = document.getElementById('accounts');
+  (DATA.accounts || []).forEach(a => acc.append(el('tr', {}, td(a.role), td(a.id), td(a.label, 'mono'), td(a.state))));
+  if (!(DATA.accounts || []).length) acc.append(el('tr', {}, el('td', { colspan: '4', class: 'empty' }, 'Bu koşuda QA hesabı kullanılmadı.')));
+  const rec = document.getElementById('records');
+  DATA.records.forEach(r => rec.append(el('tr', {}, td(r.type), td(r.id), td(r.label, 'mono'), td(r.scenarioId), td(r.createdAt))));
+  if (!DATA.records.length) rec.append(el('tr', {}, el('td', { colspan: '5', class: 'empty' }, 'Bu koşuda veritabanında kayıt oluşturulmadı.')));
+  const gl = document.getElementById('glossary');
+  (DATA.glossary || []).forEach(g => gl.append(el('tr', {}, td(g.term), td(g.meaning))));
 }
 
-function renderAccounts() {
-  const body = document.getElementById('accounts');
-  const accounts = DATA.accounts || [];
-  accounts.forEach(a => body.append(el('tr', {},
-    el('td', {}, a.role), el('td', {}, String(a.id)), el('td', { class: 'mono' }, a.label), el('td', {}, a.state))));
-  if (!accounts.length) body.append(el('tr', {}, el('td', { colspan: '4', class: 'empty' }, 'Bu koşuda QA hesabı kullanılmadı.')));
-}
-
-renderHeader(); renderFilters(); renderEndpoints(); renderAccounts(); renderRecords(); render();
+renderHeader(); renderCategoryTable(); renderProblems(); renderFilters(); renderSections(); renderTables(); render();
+if (location.hash.startsWith('#sc-')) openScenario(location.hash.slice(4));
 </script>
 </body>
 </html>

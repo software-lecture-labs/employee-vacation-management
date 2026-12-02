@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.opentest4j.TestAbortedException;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.ApiResponse;
 import com.dogus.vacation.apitest.support.Dates;
 import com.dogus.vacation.apitest.support.QaData;
@@ -21,7 +22,8 @@ import com.dogus.vacation.apitest.support.Scenario;
 class OrganizationApiIT extends ApiTestBase {
 
     @Test
-    @Scenario(id = "DEP-03", name = "Departman ekleme",
+    @Scenario(id = "DEP-03", category = Category.DEPARTMENT, rule = "FR-10",
+            name = "Departman ekleme",
             purpose = "İK'nın yeni departman ekleyebildiğini, 201 ve Location başlığı döndüğünü doğrulamak.",
             preconditions = "QA İK (test operatörü); koşuya özel benzersiz departman adı.",
             endpoint = "POST /api/departments",
@@ -42,7 +44,8 @@ class OrganizationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "EMP-01", name = "Çalışan ekleme ve ilk bakiyeler (T4)",
+    @Scenario(id = "EMP-01", category = Category.EMPLOYEE, rule = "FR-06, FR-33, T4",
+            name = "Çalışan ekleme ve ilk bakiyeler (T4)",
             purpose = "İK'nın yöneticili bir çalışan ekleyebildiğini ve bu yılın bakiyelerinin aynı işlemde açıldığını doğrulamak.",
             preconditions = "QA İK; yıllık QA fikstürü Yönetici A. Yeni çalışanın işe girişi 3 yıl önce, doğum yılı 1994 (yaş koruması yok).",
             endpoint = "POST /api/employees",
@@ -71,7 +74,8 @@ class OrganizationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "EMP-04", name = "Kayıtlı e-postayla (farklı harf büyüklüğü) çalışan eklenemez",
+    @Scenario(id = "EMP-04", category = Category.EMPLOYEE, rule = "FR-06 (e-posta tekilliği: CreateEmployeeHandler)",
+            name = "Kayıtlı e-postayla (farklı harf büyüklüğü) çalışan eklenemez",
             purpose = "E-posta tekilliğinin büyük/küçük harften bağımsız korunduğunu doğrulamak.",
             preconditions = "Yıllık QA fikstürü Çalışan A; aynı e-postanın büyük harfli hâli. Kayıt oluşmaması beklenir.",
             endpoint = "POST /api/employees",
@@ -87,7 +91,8 @@ class OrganizationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "EMP-07", name = "Yeni çalışan ilk şifresiyle giriş yapabilir",
+    @Scenario(id = "EMP-07", category = Category.EMPLOYEE, rule = "FR-02, FR-06",
+            name = "Yeni çalışan ilk şifresiyle giriş yapabilir",
             purpose = "İK'nın belirlediği ilk şifrenin BCrypt ile saklandığını ve girişte çalıştığını doğrulamak.",
             preconditions = "QA İK; koşuya özel ilk şifre.",
             endpoint = "POST /api/auth/login",
@@ -110,7 +115,13 @@ class OrganizationApiIT extends ApiTestBase {
     @RequiresApproval(property = "api.allow.hrMinimum",
             reason = "BR-13 (en az 2 aktif İK) ancak aktif İK sayısı tam 2 iken denenebilir. Kalıcı QA İK varken bu sayı "
                     + "en az 3'tür; ön koşulu sağlamak ekip İK'larının pasife alınmasını gerektirir.")
-    @Scenario(id = "EMP-13", name = "Son iki aktif İK'dan biri pasife alınamaz (BR-13)",
+    @Scenario(id = "EMP-13", category = Category.EMPLOYEE, rule = "BR-13",
+            plannedSteps = {
+                    "Hazırlık: GET /api/employees?active=true ile aktif İK sayısı sayfa sayfa okunur (salt okunur)",
+                    "Sayı tam 2 değilse senaryo durdurulur (ön koşul sağlanamaz)",
+                    "Sayı 2 ise yalnızca QA İK hesabı için POST /api/employees/{id}/deactivate gönderilir",
+                    "422 ve code=MINIMUM_ACTIVE_HR_REQUIRED kontrol edilir"},
+            name = "Son iki aktif İK'dan biri pasife alınamaz (BR-13)",
             purpose = "Aktif İK sayısı 2 iken bir İK'nın pasife alınmasının 422 ile reddedildiğini doğrulamak.",
             preconditions = "Aktif İK sayısı tam 2 olmalı (salt okunur sayım). Hedef yalnızca QA İK'dır; ekip İK'larına istek gönderilmez.",
             endpoint = "POST /api/employees/{id}/deactivate",
@@ -130,7 +141,8 @@ class OrganizationApiIT extends ApiTestBase {
     @Test
     @RequiresApproval(property = "api.allow.deactivateQaUsers",
             reason = "Bir QA test kullanıcısının pasife alınmasını gerektiriyor; API'de geri aktif etme yolu yok.")
-    @Scenario(id = "EMP-16", name = "Pasife alınan çalışan giriş yapamaz",
+    @Scenario(id = "EMP-16", category = Category.EMPLOYEE, rule = "FR-08, BR-10",
+            name = "Pasife alınan çalışan giriş yapamaz",
             purpose = "FR-08 ve BR-10: pasife alma işleminin 200 döndüğünü ve çalışanın artık token alamadığını doğrulamak.",
             preconditions = "Yıllık QA fikstürü 'Pasif Çalışan' (ilk koşuda aktif oluşturulur, bu senaryo pasife alır; "
                     + "sonraki koşularda zaten pasiftir ve işlem idempotenttir).",

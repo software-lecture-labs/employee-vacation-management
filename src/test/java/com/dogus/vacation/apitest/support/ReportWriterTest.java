@@ -46,7 +46,9 @@ class ReportWriterTest {
 
         String md = Files.readString(reports.resolve(ReportWriter.MARKDOWN));
         String html = Files.readString(reports.resolve(ReportWriter.HTML));
-        assertThat(md).contains("| 4 | 1 | 1 | 1 | 1 | 50.0% | 25.0% |")
+        assertThat(md).contains("| 4 | 3 | 1 | 1 | 1 | 1 | 50.0% | 25.0% |")
+                .contains("#### AUTH-01", "Kimlik doğrulama ve profil", "AuthApiIT.metot")
+                .contains("koddakinden (validCredentialsReturnAToken) farklı")
                 .contains("GÖZLEM / KARAR BEKLİYOR", "Onay bekliyor", "qa.1.001@qa-test.local", "Aktif İK sayısı 1 arttı.");
         assertThat(html).contains("\"runId\" : \"20990101-000000\"").doesNotContain("/*__REPORT_DATA__*/");
         assertThat(md + html).doesNotContain("Ornek-Sifre-9", "eyJa.eyJb.cc");

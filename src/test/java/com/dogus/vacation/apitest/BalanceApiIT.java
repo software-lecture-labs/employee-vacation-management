@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.opentest4j.TestAbortedException;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.ApiResponse;
 import com.dogus.vacation.apitest.support.Dates;
 import com.dogus.vacation.apitest.support.QaData;
@@ -18,7 +19,8 @@ class BalanceApiIT extends ApiTestBase {
             + "yeni yılın bakiyelerini açar; aynı yıl yalnızca bir kez çalışır ve geri alınamaz.";
 
     @Test
-    @Scenario(id = "BAL-01", name = "Kendi bakiyelerini görme",
+    @Scenario(id = "BAL-01", category = Category.BALANCE, rule = "FR-32",
+            name = "Kendi bakiyelerini görme",
             purpose = "Çalışanın bu yılki bakiyelerini (hak edilen, kullanılan, kalan) görebildiğini doğrulamak.",
             preconditions = "Yıllık QA fikstürü Çalışan A: işe girişi 3 yıl önce (yıllık 14, mazeret 5 gün hak). Kullanılan "
                     + "gün APR-07 nedeniyle 0'dan farklı olabilir; kontrol kalan = hak − kullanılan tutarlılığıyla yapılır. Salt okunur.",
@@ -47,7 +49,8 @@ class BalanceApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "BAL-04", name = "Yönetici kendi ekibinden birinin bakiyesini görür",
+    @Scenario(id = "BAL-04", category = Category.BALANCE, rule = "FR-32",
+            name = "Yönetici kendi ekibinden birinin bakiyesini görür",
             purpose = "FR-32: yöneticinin doğrudan bağlı çalışanının bakiyesini görebildiğini doğrulamak.",
             preconditions = "Yıllık QA fikstürleri Yönetici A ve ona bağlı Çalışan A. Salt okunur.",
             endpoint = "GET /api/employees/{id}/leave-balances",
@@ -63,7 +66,8 @@ class BalanceApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "BAL-05", name = "Yönetici başka ekipten birinin bakiyesini göremez",
+    @Scenario(id = "BAL-05", category = Category.BALANCE, rule = "FR-32 (yönetici yalnızca kendi ekibini görür: GetEmployeeBalancesHandler)",
+            name = "Yönetici başka ekipten birinin bakiyesini göremez",
             purpose = "Kayda bağlı yetki: yöneticinin yalnızca kendi ekibini görebildiğini doğrulamak.",
             preconditions = "Yıllık QA fikstürleri: Yönetici A ve başka ekipten Çalışan B. Salt okunur.",
             endpoint = "GET /api/employees/{id}/leave-balances",
@@ -78,7 +82,11 @@ class BalanceApiIT extends ApiTestBase {
 
     @Test
     @RequiresApproval(property = "api.allow.accrual", reason = ACCRUAL_REASON)
-    @Scenario(id = "ACC-01", name = "Gelecek yıl için yıllık hak ediş",
+    @Scenario(id = "ACC-01", category = Category.BALANCE, rule = "FR-34, T3",
+            plannedSteps = {
+                    "QA İK token'ı ile POST /api/leave-balances/accruals?year=<gelecek yıl> gönderilir",
+                    "201, year = gelecek yıl, runAt dolu ve accruedEmployees ≥ 1 kontrol edilir"},
+            name = "Gelecek yıl için yıllık hak ediş",
             purpose = "T3: İK'nın gelecek yılın hak edişini çalıştırabildiğini doğrulamak.",
             preconditions = "Gelecek yıl için hak ediş daha önce çalıştırılmamış olmalı. Etkisi bütün aktif çalışanlara yayılır.",
             endpoint = "POST /api/leave-balances/accruals",
@@ -97,7 +105,12 @@ class BalanceApiIT extends ApiTestBase {
 
     @Test
     @RequiresApproval(property = "api.allow.accrual", reason = ACCRUAL_REASON)
-    @Scenario(id = "ACC-02", name = "Aynı yılın hak edişi ikinci kez çalıştırılamaz (BR-11)",
+    @Scenario(id = "ACC-02", category = Category.BALANCE, rule = "BR-11",
+            plannedSteps = {
+                    "Hazırlık: gelecek yılın hak edişi bir kez çalıştırılır (201 veya zaten çalışmışsa 409 kabul edilir)",
+                    "Aynı yıl için hak ediş ikinci kez gönderilir",
+                    "409 ve code=ACCRUAL_ALREADY_RUN kontrol edilir"},
+            name = "Aynı yılın hak edişi ikinci kez çalıştırılamaz (BR-11)",
             purpose = "Hak edişin aynı yıl için ikinci kez reddedildiğini doğrulamak.",
             preconditions = "Gelecek yılın hak edişi bir kez çalıştırılmış olmalı (ACC-01 veya bu testin hazırlık adımı).",
             endpoint = "POST /api/leave-balances/accruals",

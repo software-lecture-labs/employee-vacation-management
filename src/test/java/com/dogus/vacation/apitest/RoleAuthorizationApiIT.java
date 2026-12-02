@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 import com.dogus.vacation.apitest.support.ApiRequest;
+import com.dogus.vacation.apitest.support.Category;
 import com.dogus.vacation.apitest.support.Dates;
 import com.dogus.vacation.apitest.support.QaData;
 import com.dogus.vacation.apitest.support.QaIds;
@@ -30,7 +31,8 @@ class RoleAuthorizationApiIT extends ApiTestBase {
     static final long MISSING_ID = QaIds.MISSING_ID;
 
     @Test
-    @Scenario(id = "ROLE-01", name = "EMPLOYEE, İK'ya özel adreslere erişemez",
+    @Scenario(id = "ROLE-01", category = Category.AUTHORIZATION, rule = "FR-03",
+            name = "EMPLOYEE, İK'ya özel adreslere erişemez",
             purpose = "Çalışan rolünün İK'ya özel 12 işlemde 403 ve ortak hata biçimi aldığını doğrulamak.",
             preconditions = "Yıllık QA fikstürü Çalışan A. İstekler zararsız hedeflerle gönderilir (sınıf açıklaması); veri oluşturulmaz.",
             endpoint = "Çoklu: İK'ya özel adresler",
@@ -40,7 +42,8 @@ class RoleAuthorizationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "ROLE-02", name = "EMPLOYEE, yönetici/İK karar adreslerine erişemez",
+    @Scenario(id = "ROLE-02", category = Category.AUTHORIZATION, rule = "FR-03",
+            name = "EMPLOYEE, yönetici/İK karar adreslerine erişemez",
             purpose = "Çalışan rolünün onay, red, iptal, bekleyenler ve başkasının bakiyesi adreslerinde 403 aldığını doğrulamak.",
             preconditions = "Yıllık QA fikstürü Çalışan A. Karar adreslerine olmayan talep id'si gönderilir; veri oluşturulmaz.",
             endpoint = "Çoklu: MANAGER/HR karar adresleri",
@@ -65,7 +68,8 @@ class RoleAuthorizationApiIT extends ApiTestBase {
     }
 
     @Test
-    @Scenario(id = "ROLE-03", name = "MANAGER, İK'ya özel adreslere erişemez",
+    @Scenario(id = "ROLE-03", category = Category.AUTHORIZATION, rule = "FR-03",
+            name = "MANAGER, İK'ya özel adreslere erişemez",
             purpose = "Yönetici rolünün İK'ya özel 12 işlemde 403 aldığını doğrulamak.",
             preconditions = "Yıllık QA fikstürü Yönetici A. İstekler zararsız hedeflerle gönderilir; veri oluşturulmaz.",
             endpoint = "Çoklu: İK'ya özel adresler",
