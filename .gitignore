@@ -26,6 +26,9 @@ replay_pid*
 # Maven
 target/
 
+# Gerçek HTTP API test koşularının rapor geçmişi (mvn clean silmesin diye target/ dışında)
+api-test-history/
+
 # Gizli değerler (NFR-04): sadece .env.example repoya girer
 .env
 .env.*

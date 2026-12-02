@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Test Raporu</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --border: #dde1e8;
+    --pass: #1f7a46; --pass-bg: #e3f4ea; --fail: #b42318; --fail-bg: #fde7e4;
+    --blocked: #6b5a00; --blocked-bg: #fbf1c7; --obs: #3b4fb8; --obs-bg: #e6e9fb;
+    --code-bg: #f1f3f6; --accent: #2f5bd3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --panel: #1b1f27; --text: #e6e9ef; --muted: #9aa3b2; --border: #2c323d;
+      --pass: #6fd39a; --pass-bg: #173326; --fail: #ff8a7e; --fail-bg: #3a1b18;
+      --blocked: #f0d264; --blocked-bg: #352d10; --obs: #a3b0ff; --obs-bg: #20264a;
+      --code-bg: #141821; --accent: #8aa7ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 32px 0 12px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .banner { margin: 16px 0; padding: 10px 14px; border-radius: 8px; background: var(--blocked-bg);
+            color: var(--blocked); border: 1px solid var(--border); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+          cursor: default; }
+  .card[data-filter] { cursor: pointer; }
+  .card[data-filter]:hover { border-color: var(--accent); }
+  .card .n { font-size: 26px; font-weight: 600; }
+  .card .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  .card.pass .n { color: var(--pass); } .card.fail .n { color: var(--fail); }
+  .card.blocked .n { color: var(--blocked); } .card.obs .n { color: var(--obs); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); }
+  .filters input, .filters select { background: var(--bg); color: var(--text); border: 1px solid var(--border);
+          border-radius: 6px; padding: 6px 8px; font: inherit; min-width: 0; }
+  .filters input { flex: 1 1 220px; }
+  .chip { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px;
+          padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+  .chip.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .count { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--panel); position: sticky; top: 0; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: var(--code-bg); }
+  td.id { white-space: nowrap; font-weight: 600; }
+  td.ep code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .b-PASS { color: var(--pass); background: var(--pass-bg); }
+  .b-FAIL { color: var(--fail); background: var(--fail-bg); }
+  .b-BLOCKED { color: var(--blocked); background: var(--blocked-bg); }
+  .b-OBSERVATION { color: var(--obs); background: var(--obs-bg); }
+  tr.detail > td { background: var(--bg); padding: 16px; }
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 4px 12px; margin-bottom: 12px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg { padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.FAIL { background: var(--fail-bg); color: var(--fail); }
+  .msg.BLOCKED { background: var(--blocked-bg); color: var(--blocked); }
+  .msg.OBSERVATION { background: var(--obs-bg); color: var(--obs); }
+  details.ex { border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; background: var(--panel); }
+  details.ex > summary { padding: 8px 12px; cursor: pointer; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  details.ex .body { padding: 0 12px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { details.ex .body { grid-template-columns: 1fr; } .kv { grid-template-columns: 1fr; } }
+  pre { margin: 4px 0 0; background: var(--code-bg); padding: 8px; border-radius: 6px; overflow: auto;
+        max-height: 360px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .setup { color: var(--muted); font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
+  .ok { color: var(--pass); } .no { color: var(--fail); }
+  .muted { color: var(--muted); }
+  .notes li { margin-bottom: 4px; }
+  .empty { padding: 16px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>API Test Raporu</h1>
+  <div class="meta" id="meta"></div>
+  <div id="banner"></div>
+  <div class="cards" id="cards"></div>
+
+  <h2>Koşu notları</h2>
+  <div class="panel"><ul class="notes" id="runNotes" style="margin:12px 16px 12px 32px"></ul></div>
+
+  <h2>Senaryolar</h2>
+  <div class="panel">
+    <div class="filters">
+      <span class="muted">Sonuç:</span>
+      <span id="statusChips"></span>
+      <select id="fModule" aria-label="Modül"></select>
+      <select id="fEndpoint" aria-label="Endpoint"></select>
+      <select id="fPriority" aria-label="Öncelik"></select>
+      <input id="fText" type="search" placeholder="ID, ad, hata metni ara…" aria-label="Ara">
+      <span class="count" id="count"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Senaryo</th><th>Öncelik</th><th>Endpoint</th><th>Beklenen</th><th>Gerçek</th><th>Sonuç</th><th>Süre</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Endpoint bazında sonuçlar</h2>
+  <div class="panel table-wrap">
+    <table>
+      <thead><tr><th>Endpoint</th><th>Toplam</th><th>PASS</th><th>FAIL</th><th>BLOCKED</th><th>GÖZLEM</th></tr></thead>
+      <tbody id="endpoints"></tbody>
+    </table>
+  </div>
+
+  <h2>Kullanılan QA hesapları</h2>
+  <div class="panel table-wrap">
+    <table>
+      <thead><tr><th>Rol</th><th>Id</th><th>Hesap</th><th>Durum</th></tr></thead>
+      <tbody id="accounts"></tbody>
+    </table>
+  </div>
+
+  <h2>Oluşturulan test verileri</h2>
+  <div class="panel table-wrap">
+    <table>
+      <thead><tr><th>Tür</th><th>Id</th><th>Ad / e-posta</th><th>Senaryo</th><th>Zaman</th></tr></thead>
+      <tbody id="records"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const DATA = /*__REPORT_DATA__*/null;
+const LABELS = { PASS: 'PASS', FAIL: 'FAIL', BLOCKED: 'BLOCKED', OBSERVATION: 'GÖZLEM / KARAR BEKLİYOR' };
+const state = { status: new Set(), module: '', endpoint: '', priority: '', text: '' };
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => {
+    if (k === 'class') node.className = v; else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  });
+  children.flat().forEach(c => node.append(c instanceof Node ? c : document.createTextNode(c ?? '')));
+  return node;
+}
+const badge = o => el('span', { class: 'badge b-' + o }, LABELS[o]);
+const pre = t => el('pre', {}, t == null || t === '' ? '—' : t);
+const headers = h => Object.entries(h || {}).map(([k, v]) => k + ': ' + v).join('\n');
+
+function renderHeader() {
+  const s = DATA.summary;
+  document.getElementById('meta').append(
+    'Koşu ', el('code', {}, DATA.runId), ' · önek ', el('code', {}, DATA.prefix),
+    ' · ', DATA.generatedAt, ' · hedef ', el('code', {}, DATA.baseUrl),
+    ' · ', String(s.httpRequests), ' HTTP isteği · toplam süre ', (s.durationMs / 1000).toFixed(1), ' sn');
+  if (!DATA.requestsEnabled) {
+    document.getElementById('banner').append(el('div', { class: 'banner' },
+      'Gerçek HTTP istekleri kapalıydı (-Dapi.run=true verilmedi): hiçbir istek gönderilmedi, senaryolar BLOCKED.'));
+  }
+  const cards = [
+    ['Toplam', s.total, '', ''], ['Çalıştırılan', s.executed, '', ''], ['PASS', s.pass, 'pass', 'PASS'], ['FAIL', s.fail, 'fail', 'FAIL'],
+    ['BLOCKED', s.blocked, 'blocked', 'BLOCKED'], ['Gözlem / karar bekliyor', s.observation, 'obs', 'OBSERVATION'],
+    ['Başarı oranı (PASS / PASS+FAIL)', s.successRate, '', ''], ['PASS / toplam', s.passOfTotal, '', '']];
+  cards.forEach(([label, n, cls, filter]) => {
+    const card = el('div', { class: 'card ' + cls }, el('div', { class: 'n' }, String(n)), el('div', { class: 'l' }, label));
+    if (filter) { card.dataset.filter = filter; card.addEventListener('click', () => { state.status = new Set([filter]); sync(); }); }
+    document.getElementById('cards').append(card);
+  });
+  document.getElementById('cards').after(el('p', { class: 'muted' },
+    'BLOCKED senaryolar çalıştırılmamıştır; başarılı veya başarısız sayılmaz, başarı oranına girmez. ' +
+    'GÖZLEM senaryoları çalıştırılmış ama beklenen davranış belirsiz olduğu için PASS/FAIL verilmemiştir.'));
+  const notes = document.getElementById('runNotes');
+  (DATA.runNotes.length ? DATA.runNotes : ['Not yok.']).forEach(n => notes.append(el('li', {}, n)));
+}
+
+function options(id, label, values) {
+  const select = document.getElementById(id);
+  select.append(el('option', { value: '' }, label + ': hepsi'));
+  [...new Set(values)].sort().forEach(v => select.append(el('option', { value: v }, v)));
+  select.addEventListener('change', () => { state[select.dataset.key] = select.value; render(); });
+}
+
+function renderFilters() {
+  const chips = document.getElementById('statusChips');
+  Object.keys(LABELS).forEach(o => {
+    const chip = el('button', { class: 'chip', type: 'button', 'data-status': o,
+      onclick: () => { state.status.has(o) ? state.status.delete(o) : state.status.add(o); sync(); } }, LABELS[o]);
+    chips.append(chip, ' ');
+  });
+  document.getElementById('fModule').dataset.key = 'module';
+  document.getElementById('fEndpoint').dataset.key = 'endpoint';
+  document.getElementById('fPriority').dataset.key = 'priority';
+  options('fModule', 'Modül', DATA.scenarios.map(s => s.module));
+  options('fEndpoint', 'Endpoint', DATA.scenarios.map(s => s.endpoint));
+  options('fPriority', 'Öncelik', DATA.scenarios.map(s => s.priority));
+  document.getElementById('fText').addEventListener('input', e => { state.text = e.target.value.toLowerCase(); render(); });
+}
+
+function sync() {
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', state.status.has(c.dataset.status)));
+  document.getElementById('fEndpoint').value = state.endpoint;
+  render();
+}
+
+function matches(s) {
+  if (state.status.size && !state.status.has(s.outcome)) return false;
+  if (state.module && s.module !== state.module) return false;
+  if (state.endpoint && s.endpoint !== state.endpoint) return false;
+  if (state.priority && s.priority !== state.priority) return false;
+  if (state.text) {
+    const hay = [s.id, s.name, s.endpoint, s.failure, s.observation, s.purpose].join(' ').toLowerCase();
+    if (!hay.includes(state.text)) return false;
+  }
+  return true;
+}
+
+function detail(s) {
+  const box = el('div');
+  if (s.failure) box.append(el('div', { class: 'msg ' + s.outcome }, (s.outcome === 'FAIL' ? 'Hata: ' : 'Neden: ') + s.failure));
+  if (s.observation) box.append(el('div', { class: 'msg OBSERVATION' }, 'Gözlem: ' + s.observation));
+  const kv = el('dl', { class: 'kv' });
+  [['Amaç', s.purpose], ['Ön koşullar', s.preconditions || '—'], ['Endpoint', s.endpoint], ['Beklenen sonuç', s.expected],
+   ['Gerçek sonuç', s.actual], ['Test metodu', s.module + 'ApiIT.' + s.testMethod], ['Başlangıç', s.startedAt],
+   ['Süre', s.durationMs + ' ms']].forEach(([k, v]) => kv.append(el('dt', {}, k), el('dd', {}, v)));
+  box.append(kv);
+  if (s.notes.length) box.append(el('div', {}, el('strong', {}, 'Notlar'), el('ul', {}, s.notes.map(n => el('li', {}, n)))));
+  if (!s.exchanges.length) box.append(el('div', { class: 'muted' }, 'Bu senaryoda HTTP isteği gönderilmedi.'));
+  s.exchanges.forEach(x => {
+    const statusOk = x.expectedStatus == null || x.expectedStatus === x.actualStatus;
+    const ex = el('details', { class: 'ex' },
+      el('summary', {},
+        x.setup ? el('span', { class: 'setup' }, 'hazırlık') : '',
+        el('span', { class: 'mono' }, x.method + ' ' + x.path),
+        el('span', { class: statusOk ? 'ok' : 'no' },
+          'beklenen ' + (x.expectedStatus ?? '—') + ' · gerçek ' + x.actualStatus),
+        el('span', { class: 'muted' }, x.step + ' · ' + x.durationMs + ' ms')),
+      el('div', { class: 'body' },
+        el('div', {}, el('strong', {}, 'İstek başlıkları'), pre(headers(x.requestHeaders)),
+          el('strong', {}, 'İstek gövdesi'), pre(x.requestBody)),
+        el('div', {}, el('strong', {}, 'Cevap başlıkları'), pre(headers(x.responseHeaders)),
+          el('strong', {}, 'Gerçek cevap (HTTP ' + x.actualStatus + ')'), pre(x.responseBody))));
+    if (x.checks.length) {
+      ex.append(el('div', { style: 'padding:0 12px 12px' }, el('strong', {}, 'Kontroller'),
+        el('ul', {}, x.checks.map(c => el('li', { class: c.passed ? 'ok' : 'no' },
+          (c.passed ? '✔ ' : '✘ ') + c.description + ' — beklenen: ' + c.expected + ', gerçek: ' + c.actual)))));
+    }
+    if (!statusOk || x.checks.some(c => !c.passed)) ex.open = true;
+    box.append(ex);
+  });
+  return box;
+}
+
+function render() {
+  const body = document.getElementById('rows');
+  body.replaceChildren();
+  const list = DATA.scenarios.filter(matches);
+  list.forEach(s => {
+    const row = el('tr', { class: 'row' },
+      el('td', { class: 'id' }, s.id), el('td', {}, s.name), el('td', {}, s.priority),
+      el('td', { class: 'ep' }, el('code', {}, s.endpoint)), el('td', {}, s.expected), el('td', { class: 'mono' }, s.actual),
+      el('td', {}, badge(s.outcome)), el('td', {}, s.durationMs + ' ms'));
+    const det = el('tr', { class: 'detail', hidden: '' }, el('td', { colspan: '8' }, detail(s)));
+    row.addEventListener('click', () => { det.hidden = !det.hidden; });
+    body.append(row, det);
+  });
+  if (!list.length) body.append(el('tr', {}, el('td', { colspan: '8', class: 'empty' }, 'Filtreye uyan senaryo yok.')));
+  document.getElementById('count').textContent = list.length + ' / ' + DATA.scenarios.length + ' senaryo';
+}
+
+function renderEndpoints() {
+  const body = document.getElementById('endpoints');
+  DATA.endpoints.forEach(e => body.append(el('tr', { class: 'row', title: 'Senaryoları bu endpoint ile filtrele',
+      onclick: () => { state.endpoint = e.endpoint; sync(); document.getElementById('rows').scrollIntoView({ behavior: 'smooth' }); } },
+    el('td', { class: 'ep' }, el('code', {}, e.endpoint)), el('td', {}, String(e.total)), el('td', { class: 'ok' }, String(e.pass)),
+    el('td', { class: e.fail ? 'no' : '' }, String(e.fail)), el('td', {}, String(e.blocked)), el('td', {}, String(e.observation)))));
+  if (!DATA.endpoints.length) body.append(el('tr', {}, el('td', { colspan: '6', class: 'empty' }, 'Senaryo yok.')));
+}
+
+function renderRecords() {
+  const body = document.getElementById('records');
+  DATA.records.forEach(r => body.append(el('tr', {},
+    el('td', {}, r.type), el('td', {}, String(r.id)), el('td', { class: 'mono' }, r.label), el('td', {}, r.scenarioId),
+    el('td', {}, r.createdAt))));
+  if (!DATA.records.length) body.append(el('tr', {}, el('td', { colspan: '5', class: 'empty' }, 'Bu koşuda veritabanında kayıt oluşturulmadı.')));
+}
+
+function renderAccounts() {
+  const body = document.getElementById('accounts');
+  const accounts = DATA.accounts || [];
+  accounts.forEach(a => body.append(el('tr', {},
+    el('td', {}, a.role), el('td', {}, String(a.id)), el('td', { class: 'mono' }, a.label), el('td', {}, a.state))));
+  if (!accounts.length) body.append(el('tr', {}, el('td', { colspan: '4', class: 'empty' }, 'Bu koşuda QA hesabı kullanılmadı.')));
+}
+
+renderHeader(); renderFilters(); renderEndpoints(); renderAccounts(); renderRecords(); render();
+</script>
+</body>
+</html>
